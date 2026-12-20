@@ -94,12 +94,11 @@
   pointer-events: none;
   overflow: visible;
   z-index: -1;
-  color: #3b3932;
   filter: url(#pencil-stroke);
 }
 .balloon path { vector-effect: non-scaling-stroke; }
 .balloon .to-top { display: none; }
-.balloon .outline { stroke-width: 1.45; fill: #fffefa45; }
+.balloon .outline { stroke-width: 1.45; stroke-opacity: .91; }
 .balloon .trace { stroke-width: .85; opacity: .55; }
 .studio[data-pencil] .welcome {
   flex: 1;
@@ -155,7 +154,8 @@
   position: absolute;
   inset: 0 0 auto;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #49453b70 5%, #49453b98 52%, #49453b60 97%, transparent);
+  background: linear-gradient(90deg, transparent, var(--edge) 5%, currentColor 52%, var(--edge) 97%, transparent);
+  opacity: .55;
   clip-path: polygon(0 40%, 25% 13%, 54% 32%, 79% 15%, 100% 52%, 78% 63%, 50% 88%, 11% 66%, 0 87%);
 }
 .studio[data-pencil] .choices button {
@@ -176,13 +176,16 @@
   content: '';
   width: clamp(32px, 8.6cqw, 58px);
   aspect-ratio: 1;
-  background: url('../docs/crayon/cels/topics.webp') 0% 50% / 300% 100% no-repeat;
-  filter: url(#ink-only);
+  /* Subtract the light paper in the sprite so the sketches use the label color. */
+  background: currentColor;
+  mask: linear-gradient(black 0 0) exclude,
+        url('../docs/crayon/cels/topics.webp') var(--icon-x, 0%) 50% / 300% 100% no-repeat luminance;
+  clip-path: inset(1px);
   transform-origin: 50% 85%;
   transition: transform .32s var(--ease);
 }
-[data-pencil] .choices [data-topic=work]::before { background-position: 50% 50%; }
-[data-pencil] .choices [data-topic=contact]::before { background-position: 100% 50%; }
+[data-pencil] .choices [data-topic=work]::before { --icon-x: 50%; }
+[data-pencil] .choices [data-topic=contact]::before { --icon-x: 100%; }
 [data-pencil] .choices button:is(:hover,:focus-visible)::before { transform: translateY(-3px) rotate(-4deg); }
 [data-pencil] .choices [data-topic=about]:is(:hover,:focus-visible)::before { animation: hello-mark .58s ease-in-out; }
 @keyframes hello-mark { 28% { transform: rotate(-14deg) } 62% { transform: rotate(8deg) } }
@@ -194,7 +197,8 @@
   left: -2%;
   bottom: -.42em;
   height: .36em;
-  background: url('./mark.svg') center / 100% 100% no-repeat;
+  background: currentColor;
+  mask: url('./mark.svg') center / 100% 100% no-repeat;
   transform-origin: left;
   transform: scaleX(0);
   transition: transform .32s var(--ease);

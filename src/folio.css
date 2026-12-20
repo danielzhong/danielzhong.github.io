@@ -73,7 +73,7 @@
   width: 100%;
   max-height: max(145px, 42dvh);
   border-radius: 1px;
-  background: #e7e4dd;
+  background: var(--wash);
   outline: 1px solid var(--line);
   outline-offset: -1px;
 }
