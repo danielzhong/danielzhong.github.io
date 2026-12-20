@@ -1,29 +1,39 @@
-import './player.css';
+import './portrait.css';
+import { mountLettering } from './lettering';
 
-import { mountLettering } from '../../src/lettering';
+export type View = 'home' | 'about' | 'work' | 'contact';
 
-export function animate(scene) {
-  const poster = scene.querySelector('img');
+type Clip = {
+  name: string;
+  video: HTMLVideoElement;
+  to: View;
+  loop: boolean;
+  starting?: boolean;
+};
+
+export const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+// Resolve the drawings and films against this module so Vite packages the
+// same files for the production root and the nested development preview.
+function drawing(view: View) {
+  return new URL(`../docs/crayon/loops/${view}.webp`, import.meta.url).href;
+}
+
+export function animate(scene: HTMLElement) {
+  const poster = scene.querySelector('img')!;
   const films = [...scene.querySelectorAll('video')];
   const showSkills = mountLettering(scene);
+  if (import.meta.env.DEV && scene.classList.contains('pen-study')) {
+    return { pose: (view: View) => showSkills(view === 'work'), anticipate() {} };
+  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let goal = 'home';
-  let anchor = 'home';
-  let live, pending;
-  let timeout;
+  let goal: View = 'home';
+  let anchor: View = 'home';
+  let live: Clip | undefined;
+  let pending: Clip | undefined;
+  let timeout: number | undefined;
   let onscreen = true;
   let awake = false;
-
-  // Each view has one ink drawing. Skip the crayon movies for this study.
-  const art = new URLSearchParams(location.search).get('art');
-  if (art === 'pen' || art === 'pen-dark') {
-    scene.classList.add('pen-study');
-    scene.dataset.art = art;
-    return {
-      pose(view) { showSkills(view === 'work'); },
-      anticipate() {},
-    };
-  }
 
   function cancelPending() {
     clearTimeout(timeout);
@@ -39,26 +49,26 @@ export function animate(scene) {
       film.className = '';
     }
     anchor = goal;
-    const image = './loops/' + goal + '.webp';
-    if (poster.getAttribute('src') !== image) poster.src = image;
+    const image = drawing(goal);
+    if (poster.src !== image) poster.src = image;
     scene.classList.remove('ready');
     showSkills(goal === 'work');
   }
 
-  function prepare(name) {
-    const video = films.find(film => film !== live?.video);
+  function prepare(name: string): Clip {
+    const video = films.find(film => film !== live?.video)!;
     video.className = '';
     video.muted = true;
     video.loop = name === goal;
-    const path = './loops/' + name + '.mp4';
-    if (video.getAttribute('src') !== path || video.error) video.src = path;
+    const path = new URL(`../docs/crayon/loops/${name}.mp4`, import.meta.url).href;
+    if (video.src !== path || video.error) video.src = path;
     else if (video.currentTime) video.currentTime = 0;
     return { name, video, to: goal, loop: video.loop };
   }
 
   // Keep the outgoing frame painted until the other decoder is playing.
   // A transition ends on the first drawing of its destination loop.
-  async function play(clip) {
+  async function play(clip: Clip) {
     try {
       await clip.video.play();
     } catch {
@@ -82,7 +92,7 @@ export function animate(scene) {
     showSkills(clip.loop && anchor === 'work');
     // The first project spread has the most layout and decoding work.
     // Prime its entrance in the spare slot before a tap needs it.
-    if (clip.name === 'home' && !navigator.connection?.saveData) prepare('home-work');
+    if (clip.name === 'home' && !saveData) prepare('home-work');
     if (soften) setTimeout(advance, 95);
     else advance();
   }
@@ -135,7 +145,8 @@ export function animate(scene) {
     });
   }
   poster.addEventListener('error', () => {
-    if (poster.src.includes('/loops/')) poster.src = './art/' + anchor + '.webp';
+    const fallback = new URL(`../docs/crayon/art/${anchor}.webp`, import.meta.url).href;
+    if (poster.src !== fallback) poster.src = fallback;
   });
   reduced.addEventListener('change', refresh);
   document.addEventListener('visibilitychange', refresh);
@@ -149,11 +160,11 @@ export function animate(scene) {
   refresh();
 
   return {
-    anticipate(next) {
-      if (!awake || !live?.loop || pending || next === anchor || navigator.connection?.saveData) return;
+    anticipate(next: View) {
+      if (!awake || !live?.loop || pending || next === anchor || saveData) return;
       prepare(anchor + '-' + next);
     },
-    pose(next) {
+    pose(next: View) {
       goal = next;
       refresh();
     }

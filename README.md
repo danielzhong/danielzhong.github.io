@@ -1,6 +1,6 @@
 # Daniel Zhong — Interactive Graphics Portfolio
 
-A single-screen portfolio built with Vite and TypeScript. Three prompts open replies beside Daniel Zhong’s graphite portrait. Projects scroll inside the reply while the prompts stay in view.
+A single-screen portfolio built with Vite and TypeScript. Daniel’s hand-drawn character waves for About, types for Skills & Projects and offers an envelope for Contact & Resume. Projects scroll inside the reply while the prompts stay in view.
 
 [Home](docs/previews/chat-home.jpg) · [Skills & Projects on desktop](docs/previews/skills-desktop.jpg) · [Mobile](docs/previews/skills-mobile.jpg) · [C++ projects](docs/previews/skills-cpp.jpg)
 
@@ -17,13 +17,13 @@ Open [Skills & Projects](http://localhost:5173/?topic=work). The skills appear a
 
 The dev server also hosts [three art directions](http://localhost:5173/docs/looks/), the [original animated graphite portrait](http://localhost:5173/?portrait=graphite) and the [saved 3D-style portrait](http://localhost:5173/?portrait=a).
 
-The [crayon preview](docs/crayon/README.md) uses the same dialogue and project gallery as the homepage. [Try the animated version](http://localhost:5173/docs/crayon/) or compare all four scenes on [desktop](docs/previews/crayon-pages.jpg) and [mobile](docs/previews/crayon-mobile.jpg).
+The [portrait preview](http://localhost:5173/docs/crayon/) shares the homepage markup, player and navigation. See the [animation notes](docs/crayon/README.md) for the source drawings and playback check.
 
 ## Content and assets
 
 - Edit the introduction and contact links in `index.html`. The portrait photograph is `public/assets/daniel.jpg`.
 - Project descriptions, galleries and optional original video links live in `src/data/projects.ts`. For each local video, put an MP4 (H.264/AAC), a WebM (VP9/Opus) and a WebP poster under the same basename in `public/assets/game_project/`. Set the project's `video` field to the MP4 URL. Videos load on demand.
-- The [graphite portrait](docs/portraits/pencil.md) uses a silent idle loop on the homepage and a still image for reduced motion.
+- The [portrait player](src/character.ts) uses four silent loops and twelve transitions from `docs/crayon/loops/`. Reduced motion or blocked playback shows the matching drawing for each topic.
 - The dialogue and skill groups live in `index.html`. A skill becomes a filter when it matches a project's `stack` entry exactly. `src/skills.ts` handles filtering, `src/shared.css` sets the type and layout, and `src/folio.css` styles the projects.
 - The résumé preview is a raster copy of the single-page PDF so mobile visitors can view it without a PDF plug-in. After replacing `public/assets/resume.pdf`, regenerate it with `pdftocairo -singlefile -scale-to 2200 -png public/assets/resume.pdf public/assets/resume`.
 - The previous Jekyll site is preserved on the local `legacy` Git branch.

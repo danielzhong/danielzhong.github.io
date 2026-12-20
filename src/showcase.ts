@@ -73,7 +73,7 @@ function gallery(project: Project) {
     img.alt = picture.alt;
     img.loading = 'lazy';
     img.decoding = 'async';
-    img.src = picture.src;
+    img.dataset.cover = picture.src;
     items.push(img);
   }
   const viewport = document.createElement('div');
@@ -132,11 +132,33 @@ function projectCard(project: Project) {
   return card;
 }
 
-export function mountProjects(scroller: HTMLElement) {
+export function mountProjects(scroller: HTMLElement, warmCovers: number) {
   const list = document.querySelector<HTMLElement>('#project-list')!;
   const count = document.querySelector<HTMLElement>('#project-count')!;
   const cards = projects.map(projectCard);
   list.append(...cards);
+  // Native lazy loading reaches far past this small scrollport. Don't
+  // decode offscreen GIFs and hidden slides during the character's turn.
+  function loadCover(image: HTMLImageElement) {
+    image.src = image.dataset.cover!;
+    delete image.dataset.cover;
+  }
+  const covers = 'IntersectionObserver' in window && new IntersectionObserver((entries, observer) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      loadCover(target as HTMLImageElement);
+    }
+  }, { root: scroller, rootMargin: '80px 0px' });
+  for (const image of list.querySelectorAll<HTMLImageElement>('img[data-cover]')) {
+    if (warmCovers && !image.hidden) {
+      warmCovers--;
+      image.loading = 'eager';
+      loadCover(image);
+      void image.decode().catch(() => {});
+    } else if (covers) covers.observe(image);
+    else loadCover(image);
+  }
   const videos = list.querySelectorAll('video');
   function pause(except?: HTMLVideoElement) {
     for (const video of videos) if (video !== except && !video.paused) video.pause();

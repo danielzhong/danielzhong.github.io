@@ -1,6 +1,6 @@
 # Crayon portrait preview
 
-Run `npm run dev` from the repository root and open [the preview](http://localhost:5173/docs/crayon/) on the Vite server. The homepage keeps its own player. The [silent tour](./tour.mp4) follows one route through the four scenes.
+Run `npm run dev` from the repository root and open [the preview](http://localhost:5173/docs/crayon/) on the Vite server. The preview and homepage share the player in `src/character.ts`. The [silent tour](./tour.mp4) follows one route through the four scenes.
 
 Compare [three prints](http://localhost:5173/docs/crayon/?work=prints) with [a single featured image](http://localhost:5173/docs/crayon/?work=feature). Select a picture to open its entry in Skills & Projects. The previews use projects with a `featuredLabel` and a cover image in `src/data/projects.ts`.
 
@@ -15,6 +15,10 @@ The portrait in `art/home.webp` sets the drawing style. The [key poses](./cels/d
 The browser plays silent 800 × 848 H.264 clips in `loops/`. Each scene has a WebP poster. The four loops run for 6 seconds at home and 4.5 seconds in each topic. Transitions use 36 frames to or from home and 58 frames between topics. Entering or leaving Skills & Projects adds eight frames to either timing. Each transition starts and ends on the matching loops' first drawings.
 
 At home the second video slot prepares the desk entrance. Pointer entry or keyboard focus can change the queued transition. The first two project covers load during idle time. Data Saver skips these preloads. Other covers load as they approach the visible area of the project list. A click releases the current pose as the new film starts. During a turn the second slot prepares the latest requested destination. Reduced motion and blocked playback use stills.
+
+## Playback check
+
+With Playwright and Chromium available, run `node docs/crayon/verify.mjs` against `npm run preview` on port 4173. Pass a URL as the first argument to check a different server or the deployed site. The script checks visible playback of all four loops and twelve transitions with desktop clicks and mobile taps. It accepts `PLAYWRIGHT_PATH` and `CHROMIUM_PATH` for external installations.
 
 ## Optional offline rendering
 

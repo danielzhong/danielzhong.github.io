@@ -2,7 +2,7 @@
 
 [Original drawing](../looks/graphite.png) · [Website artwork](../../public/assets/daniel-graphite.webp) · [Silent idle loop](../../public/assets/daniel-graphite-idle.mp4)
 
-The homepage uses a six-second, 24 fps silent loop made from the original 1254 × 1254 graphite drawing. The motion is limited to gentle breathing and camera parallax; the eyes, expression and pencil lines are not redrawn. It is a subtle 2.5D treatment of the still image, not a reconstructed 3D character. The original drawing remains the video poster and the fallback when playback is unavailable or reduced motion is enabled.
+The [archived graphite preview](http://localhost:5173/?portrait=graphite) uses a six-second, 24 fps silent loop made from the original 1254 × 1254 graphite drawing. The motion is limited to gentle breathing and camera parallax; the eyes, expression and pencil lines are not redrawn. It is a subtle 2.5D treatment of the still image, not a reconstructed 3D character. The original drawing remains the video poster and the fallback when playback is unavailable or reduced motion is enabled.
 
 ## Archived color study
 
