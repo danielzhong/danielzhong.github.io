@@ -13,8 +13,6 @@ type Clip = {
 
 export const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
-// Resolve the drawings and films against this module so Vite packages the
-// same files for the production root and the nested development preview.
 function drawing(view: View) {
   return new URL(`../docs/crayon/loops/${view}.webp`, import.meta.url).href;
 }
@@ -23,15 +21,13 @@ export function animate(scene: HTMLElement) {
   const poster = scene.querySelector('img')!;
   const films = [...scene.querySelectorAll('video')];
   const showSkills = mountLettering(scene);
-  if (import.meta.env.DEV && scene.classList.contains('pen-study')) {
-    return { pose: (view: View) => showSkills(view === 'work'), anticipate() {} };
-  }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let goal: View = 'home';
   let anchor: View = 'home';
   let live: Clip | undefined;
   let pending: Clip | undefined;
   let timeout: number | undefined;
+  let release: number | undefined;
   let onscreen = true;
   let awake = false;
 
@@ -43,6 +39,8 @@ export function animate(scene: HTMLElement) {
 
   function still() {
     cancelPending();
+    clearTimeout(release);
+    release = undefined;
     live = undefined;
     for (const film of films) {
       film.pause();
@@ -77,12 +75,16 @@ export function animate(scene: HTMLElement) {
     }
     if (pending !== clip) return;
     clearTimeout(timeout);
-    // Release the actual last displayed gesture over the start of the
-    // transition. Never speed up a wave or wait for its neutral frame.
-    const soften = live?.loop;
+    // play() can resolve before the browser has composited the new video.
+    // Keep the previous decoder intact across the cut. The end of a turn
+    // matches its loop, so it can stay underneath without a second fade.
     if (live) {
       live.video.pause();
-      live.video.className = soften ? 'outgoing' : '';
+      live.video.className = live.loop ? 'outgoing' : 'held';
+      release = window.setTimeout(() => {
+        release = undefined;
+        advance();
+      }, 110);
     }
     live = clip;
     pending = undefined;
@@ -90,19 +92,16 @@ export function animate(scene: HTMLElement) {
     clip.video.className = 'live';
     scene.classList.add('ready');
     showSkills(clip.loop && anchor === 'work');
-    // The first project spread has the most layout and decoding work.
-    // Prime its entrance in the spare slot before a tap needs it.
-    if (clip.name === 'home' && !saveData) prepare('home-work');
-    if (soften) setTimeout(advance, 95);
-    else advance();
+    advance();
   }
 
   // While a shot plays, buffer its successor in the other slot. A new
   // selection only replaces that queued shot, never a half-finished turn.
   function advance() {
-    if (!awake || reduced.matches) return;
+    if (!awake || reduced.matches || release !== undefined) return;
     if (live?.loop && anchor === goal) {
       if (pending) cancelPending();
+      if (anchor === 'home' && !saveData) prepare('home-work');
       return;
     }
     const name = anchor === goal ? goal : anchor + '-' + goal;
@@ -161,7 +160,7 @@ export function animate(scene: HTMLElement) {
 
   return {
     anticipate(next: View) {
-      if (!awake || !live?.loop || pending || next === anchor || saveData) return;
+      if (!awake || !live?.loop || release !== undefined || pending || next === anchor || saveData) return;
       prepare(anchor + '-' + next);
     },
     pose(next: View) {

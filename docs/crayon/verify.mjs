@@ -10,11 +10,50 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 // Visit each directed transition once, including all three return paths.
 const route = 'home about work contact home work about contact work home contact about home'.split(' ');
 
+// A playing video can still be transparent for a single composited frame.
+// Sample the rendered page, excluding the dialogue and all its text.
+async function recordPortrait(page, touch) {
+  const session = await page.context().newCDPSession(page);
+  const frames = [];
+  session.on('Page.screencastFrame', ({ data, sessionId }) => {
+    frames.push(data);
+    void session.send('Page.screencastFrameAck', { sessionId });
+  });
+  await session.send('Page.startScreencast', {
+    format: 'jpeg', quality: 80, maxWidth: 240, maxHeight: 240, everyNthFrame: 1,
+  });
+  return async () => {
+    await session.send('Page.stopScreencast');
+    assert(frames.length >= route.length, 'Too few frames captured');
+    const blank = await page.evaluate(async ({ frames, touch }) => {
+      const canvas = new OffscreenCanvas(64, 64);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const missing = [];
+      for (const [index, data] of frames.entries()) {
+        const image = new Image();
+        image.src = 'data:image/jpeg;base64,' + data;
+        await image.decode();
+        const x = touch ? 0 : image.width * .6;
+        const height = touch ? image.height * .31 : image.height;
+        ctx.drawImage(image, x, 0, image.width - x, height, 0, 0, 64, 64);
+        const pixels = ctx.getImageData(0, 0, 64, 64).data;
+        let ink = 0;
+        for (let i = 0; i < pixels.length; i += 4) if (pixels[i] < 110) ink++;
+        if (ink < 40) missing.push(index);
+      }
+      return missing;
+    }, { frames, touch });
+    assert.deepEqual(blank, [], 'Character disappeared in the recorded frames');
+    return frames.length;
+  };
+}
+
 async function verify(viewport, touch) {
   const page = await browser.newPage({ viewport, isMobile: touch, hasTouch: touch, reducedMotion: 'no-preference' });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(url, { waitUntil: 'domcontentloaded' });
+  assert.equal(await page.title(), 'Daniel Zhong');
 
   async function playing(name, loop) {
     await page.waitForFunction(({ name, loop }) => {
@@ -30,6 +69,7 @@ async function verify(viewport, touch) {
   }
 
   await playing('home', true);
+  const checkFrames = await recordPortrait(page, touch);
   for (let i = 1; i < route.length; i++) {
     const view = route[i];
     const choice = page.locator(view === 'home' ? '#dismiss' : '[data-topic=' + view + ']');
@@ -40,8 +80,9 @@ async function verify(viewport, touch) {
     assert.equal(await page.locator('.studio').getAttribute('data-view'), view);
     if (view === 'work') await page.locator('.scene.coding .thought span').waitFor();
   }
+  const count = await checkFrames();
   assert.deepEqual(errors, []);
-  console.log(viewport.width + 'px passed all 4 loops and 12 transitions');
+  console.log(viewport.width + 'px passed all 4 loops and 12 transitions across ' + count + ' frames');
   await page.close();
 }
 

@@ -1,7 +1,6 @@
 import './resume.css';
 
-// Both portraits use the same contact panel. Opening the document leaves the
-// underlying conversation and its scroll position intact.
+// Opening the résumé preserves the conversation and its scroll position.
 export function mountResume() {
   const preview = document.querySelector<HTMLButtonElement>('#preview')!;
   const dialog = document.querySelector<HTMLDialogElement>('#resume')!;

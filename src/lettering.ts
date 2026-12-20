@@ -1,6 +1,6 @@
 const labels = ['C++', 'GPU Programming', 'WebGPU', 'Vulkan', 'CUDA', 'GLSL'];
 
-// The same handwritten caption accompanies the ink drawing and the video study.
+// Cycle through skills while the character is typing.
 export function mountLettering(scene: HTMLElement) {
   const thought = scene.querySelector<HTMLElement>('.thought')!;
   const label = thought.querySelector('span')!;

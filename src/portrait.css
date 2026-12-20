@@ -18,6 +18,7 @@
   opacity: 0;
 }
 .scene video.live { opacity: 1; z-index: 1 }
+.scene video.held { opacity: 1; z-index: 0 }
 .scene video.outgoing { animation: release-frame 90ms linear both; z-index: 2 }
 @keyframes release-frame { from { opacity: 1 } to { opacity: 0 } }
 

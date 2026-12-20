@@ -2,14 +2,13 @@
 // portrait move, so the browser lays out the project grid at its final size.
 export function frameTransition(studio: HTMLElement) {
   const layers = Array.from(studio.querySelectorAll<HTMLElement | SVGSVGElement>(
-    '.balloon, .choices, .scene, .avatar-stage',
+    '.balloon, .choices, .scene',
   ));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let running: Animation[] = [];
 
   return (next: string) => {
-    if (!studio.hasAttribute('data-pencil') || reduced.matches ||
-        (studio.dataset.view === 'work') === (next === 'work')) return;
+    if (reduced.matches || (studio.dataset.view === 'work') === (next === 'work')) return;
 
     const before = layers.map(layer => layer.getBoundingClientRect());
     return () => {

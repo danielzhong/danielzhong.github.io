@@ -24,33 +24,7 @@ let current: View = 'home';
 let returnFocus: HTMLButtonElement | undefined;
 let showcase: ReturnType<typeof mountProjects> | undefined;
 
-function mountCharacter() {
-  if (import.meta.env.DEV) {
-    const params = new URLSearchParams(location.search);
-    const look = params.get('look');
-    const concept = params.get('portrait');
-    const study = look === 'graphite' || look === 'ink' || look === 'points';
-    const portrait = concept === 'a' || concept === 'b';
-    if (study || portrait || concept === 'graphite') {
-      scene.className = 'avatar-stage';
-      scene.innerHTML = '<img class="avatar-fallback" alt="" width="1254" height="1254" />';
-      if (study) {
-        delete studio.dataset.pencil;
-        void import('../docs/looks/preview').then(({ previewLook }) => previewLook(studio, look));
-      } else if (portrait) {
-        delete studio.dataset.pencil;
-        delete studio.dataset.look;
-        void import('../docs/portraits/preview').then(({ previewPortrait }) => previewPortrait(concept));
-      } else {
-        void import('../docs/portraits/graphite').then(({ previewGraphite }) => previewGraphite(scene));
-      }
-      return;
-    }
-  }
-  return animate(scene);
-}
-
-const cast = mountCharacter();
+const cast = animate(scene);
 mountResume();
 const transition = frameTransition(studio);
 
@@ -61,7 +35,7 @@ function prepareProjects() {
 // Move the first layout and cover decodes out of the turn toward the desk.
 if (window.requestIdleCallback && !saveData) window.requestIdleCallback(prepareProjects);
 
-export function show(view: View, opener?: HTMLButtonElement) {
+function show(view: View) {
   const previous = current;
   if (previous === 'work') showcase?.pause();
   const settle = transition(view);
@@ -71,7 +45,7 @@ export function show(view: View, opener?: HTMLButtonElement) {
   for (const button of choices) {
     const active = button.dataset.topic === view;
     button.setAttribute('aria-expanded', String(active));
-    if (active) returnFocus = opener ?? button;
+    if (active) returnFocus = button;
   }
   for (const panel of content.querySelectorAll<HTMLElement>('.response')) {
     panel.hidden = panel.id !== view;
@@ -80,10 +54,10 @@ export function show(view: View, opener?: HTMLButtonElement) {
   if (previous === 'home' && view === 'work' && !reducedMotion.matches) {
     // Keep idle playing until the first grid paint has finished.
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (current === view) cast?.pose(view);
+      if (current === view) cast.pose(view);
     }));
   } else {
-    cast?.pose(view);
+    cast.pose(view);
   }
   settle?.();
   if (view === 'home') {
@@ -100,9 +74,9 @@ for (const button of [...choices, dismiss]) {
   const topic = (button.dataset.topic ?? 'home') as View;
   const destination = () => current === topic ? 'home' : topic;
   if (button !== dismiss) button.setAttribute('aria-expanded', 'false');
-  button.addEventListener('pointerenter', () => cast?.anticipate(destination()));
+  button.addEventListener('pointerenter', () => cast.anticipate(destination()));
   button.addEventListener('focus', () => {
-    if (button.matches(':focus-visible')) cast?.anticipate(destination());
+    if (button.matches(':focus-visible')) cast.anticipate(destination());
   });
   button.addEventListener('click', () => show(destination()));
 }

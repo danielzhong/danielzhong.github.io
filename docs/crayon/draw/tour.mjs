@@ -1,4 +1,4 @@
-// A silent, loopable edit of the same films used by the preview.
+// A silent, loopable edit of the same films used by the homepage.
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { durations, fps } from './film.js';

@@ -5,7 +5,6 @@ export type Project = {
   description: string;
   image?: string;
   imageAlt?: string;
-  featuredLabel?: string;
   gallery?: { src: string; alt: string }[];
   repo?: string;
   links?: { label: string; href: string }[];
@@ -19,19 +18,16 @@ const graphicsTools = ['RenderDoc', 'Nsight'];
 export const projects: Project[] = [
   {
     title: 'WebGPU Forward+ Renderer', category: 'Rendering', stack: ['WebGPU', 'Forward+', ...graphicsTools],
-    featuredLabel: 'Forward+',
     description: 'A Forward+ renderer that groups lights by screen tile to shade scenes with many light sources. Work in progress.',
     image: '/assets/projects/forward.webp', imageAlt: 'Forward+ renderer screenshot',
   },
   {
     title: 'WebGPU Gaussian Splatting', category: 'Rendering', stack: ['WebGPU', 'Gaussian Splatting', ...graphicsTools],
-    featuredLabel: 'Gaussian Splats',
     description: 'A WebGPU Gaussian splatting project for rendering detailed 3D reconstructions in real time.',
     image: '/assets/projects/splatting.webp', imageAlt: 'A park bench rendered with Gaussian splats',
   },
   {
     title: 'GPU Accelerated Path Tracer', category: 'Rendering', stack: ['CUDA', 'C++', 'GLSL', ...graphicsTools],
-    featuredLabel: 'Path Tracer',
     description: 'A CUDA path tracer with BSDF sampling, stream compaction, supersampling, depth of field, and an à-trous denoiser.',
     image: '/assets/projects/path-tracer.webp', imageAlt: 'Chess scene from the GPU path tracer',
     gallery: [
