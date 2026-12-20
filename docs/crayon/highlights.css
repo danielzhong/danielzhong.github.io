@@ -1,0 +1,118 @@
+/* The frame and prompts are the same in both home studies. */
+.studio[data-highlights=prints]:not([data-view=work]) { --frame: clamp(430px, 40vw, 640px); }
+.studio[data-highlights=feature]:not([data-view=work]) { --frame: clamp(470px, 46vw, 726px); }
+[data-highlights] .welcome h1 { font-size: 12.6cqw; }
+[data-highlights] .welcome p.role { margin-top: 4.65cqw; }
+.highlights {
+  display: flex;
+  position: relative;
+  justify-content: center;
+  align-items: center;
+  gap: 1.4cqw;
+  margin: 5cqw auto 0;
+  width: 87%;
+}
+.print {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  padding: 1.1cqw;
+  background: #fffefa;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 5px #30251b0f;
+  border-radius: 1px;
+  transform: rotate(var(--angle, 0deg));
+  transition: transform .36s var(--ease), box-shadow .36s var(--ease);
+}
+.print img {
+  display: block;
+  border-radius: 1px;
+  width: 100%;
+  aspect-ratio: 1.32;
+  object-fit: cover;
+  filter: saturate(.78);
+  transition: filter .35s ease;
+}
+.print span {
+  display: block;
+  padding-block: 1.15cqw .25cqw;
+  font: italic 570 clamp(12px, 3.25cqw, 21px)/1.12 var(--display);
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+[data-highlights=prints] .print:nth-child(1) { --angle: -2deg; }
+[data-highlights=prints] .print:nth-child(2) { --angle: 1deg; margin-top: -1cqw; }
+[data-highlights=prints] .print:nth-child(3) { --angle: -.8deg; }
+.print:is(:hover,:focus-visible) img { filter: none; }
+[data-highlights=prints] .print:is(:hover,:focus-visible) {
+  transform: translateY(-1.2cqw) rotate(0) scale(1.055);
+  box-shadow: 0 6px 16px #30251b30;
+  z-index: 1;
+}
+[data-highlights=feature] .highlights { margin-top: 3.8cqw; width: 84%; touch-action: pan-y pinch-zoom; }
+[data-highlights=feature] .print { padding-bottom: 0; }
+[data-highlights=feature] .print img {
+  aspect-ratio: 2.36;
+  animation: develop .36s var(--ease);
+}
+[data-highlights=feature] .print span {
+  display: grid;
+  place-items: center;
+  margin: 0 max(9cqw, 44px);
+  font-size: clamp(15px, 3.7cqw, 23px);
+  min-height: max(9cqw, 44px);
+  padding: 0;
+}
+[data-highlights=feature] .print:is(:hover,:focus-visible) span {
+  text-decoration: underline;
+  text-underline-offset: .14em;
+  text-decoration-thickness: 1px;
+}
+@keyframes develop { from { opacity: .35; } }
+.prev-print, .next-print {
+  position: absolute;
+  bottom: 1px;
+  display: grid;
+  place-items: center;
+  width: max(9cqw, 44px);
+  aspect-ratio: 1;
+}
+.prev-print { left: 1cqw; }
+.next-print { right: 1cqw; }
+.prev-print svg { rotate: 180deg; }
+.highlights svg {
+  width: clamp(19px, 4.8cqw, 32px);
+  height: auto;
+  filter: url(#pencil-stroke);
+  transition: transform .25s var(--ease);
+}
+.highlights button:is(:hover,:focus-visible) svg { transform: translateX(3px); }
+
+#work .picked .media-viewport { outline: 2px solid var(--ink); outline-offset: -2px; }
+#work .picked .category::before {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+@media (max-aspect-ratio:1/1), (max-width:760px) and (min-height:540px) {
+  .studio[data-highlights]:not([data-view=work]) {
+    --frame: min(47dvh, 610px);
+    --portrait: 38dvh;
+  }
+  .studio[data-highlights]:not([data-view=work]) .chat { width: min(100%, 50dvh, 646px); }
+  .studio[data-highlights=feature]:not([data-view=work]) { --frame: min(52dvh, 667px); --portrait: 34dvh; }
+  [data-highlights] .highlights { width: 90%; }
+  [data-highlights=feature] .print img { aspect-ratio: 2.6; }
+}
+@media (max-height:735px) and (orientation:portrait) {
+  .studio[data-highlights]:not([data-view=work]) { --frame: min(57dvh,400px); --portrait: 31dvh; }
+  .studio[data-highlights=feature]:not([data-view=work]) { --frame: min(61dvh, 422px); --portrait: 27dvh; }
+  .studio[data-highlights]:not([data-view=work]) .chat { width: min(100%, 53dvh); }
+  [data-highlights=prints] .print span { font-size: max(12px, 3.45cqw); }
+}
+@media (max-height: 540px) and (orientation:landscape) {
+  .studio[data-highlights]:not([data-view=work]) .chat { width: min(100%, 98dvh); }
+  [data-highlights] .highlights { margin-top: 3cqw; }
+  [data-highlights=feature] .print img { aspect-ratio: 3.2; }
+  [data-highlights] .welcome h1 { font-size: 11cqw; }
+}

@@ -1,0 +1,71 @@
+.studio[data-look=graphite] {
+  --display: var(--serif);
+  --paper: #f3f1ea;
+  --ink: #2e2c29;
+}
+[data-look=graphite] .welcome h1 {
+  font: 340 min(5.8vw, 9.6dvh, 96px)/1 var(--serif);
+  letter-spacing: -.04em;
+  font-variation-settings: 'opsz' 90;
+}
+[data-look=graphite] .welcome em {
+  margin-top: -.09em;
+  margin-left: -.06em;
+  transform: rotate(-5deg);
+  font: 505 1.62em/.94 var(--hand);
+  letter-spacing: -.055em;
+}
+.stroke {
+  position: absolute;
+  width: 98%;
+  height: .28em;
+  top: 85%;
+  left: 9%;
+  stroke-width: 1.9;
+  stroke-dasharray: 780;
+  animation: write .9s .3s var(--ease) both;
+}
+@keyframes write { from { stroke-dashoffset: 780; } to { stroke-dashoffset: 0; } }
+[data-look=graphite] .welcome p { padding-top: clamp(28px, 5.5dvh, 66px); }
+[data-look=graphite][data-view=home] .choices .number {
+  display: inline-block;
+  font: 520 1.1em/1 var(--hand);
+  color: #54514d;
+  transform: rotate(-8deg);
+  transition: transform .32s var(--ease);
+}
+[data-look=graphite][data-view=home] .choices .pencil-line {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 7px;
+  bottom: -3px;
+  stroke-width: 1;
+  opacity: .44;
+}
+[data-look=graphite] .choices button:nth-child(2) .pencil-line { transform: scaleX(-1); }
+[data-look=graphite][data-view=home] .choices .forward { width: 40px; }
+[data-look=graphite][data-view=home] .choices button:is(:hover,:focus-visible) .number { transform: scale(1.22) rotate(-16deg); }
+[data-look=graphite][data-view=home] .choices button::after {
+  content: '';
+  width: 1.85em;
+  height: 1.45em;
+  position: absolute;
+  left: -.52em;
+  border: 1.4px solid;
+  border-radius: 50% 44% 50% 46%;
+  transform: rotate(-12deg);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path .32s;
+}
+[data-look=graphite][data-view=home] .choices button:is(:hover,:focus-visible)::after { clip-path: inset(0); }
+[data-look=graphite]:not([data-view=home]) .chat { border: 1px solid #46423b; box-shadow: 4px 5px #2e2c291c; }
+[data-look=graphite]:not([data-view=home]) h2 { font: 540 36px/1 var(--hand); }
+[data-look=graphite] .about img { mix-blend-mode: multiply; }
+@media (max-aspect-ratio: 1/1), (max-height: 520px) {
+  [data-look=graphite] .welcome h1 { font-size: min(9vw, 5dvh, 56px); }
+  [data-look=graphite][data-view=home] .welcome p { padding-block: 19px 5px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  [data-look=graphite] .welcome h1 { font-size: min(4vw, 8dvh); }
+}

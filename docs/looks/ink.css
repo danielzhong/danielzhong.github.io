@@ -1,0 +1,56 @@
+.studio[data-look=ink] {
+  --display: var(--grotesk);
+  --paper: #f7ebd5;
+  --ink: #211912;
+  --accent: #bd2c0b;
+  --red: #e4380a;
+  --muted: #524338;
+}
+.studio[data-look=ink][data-view=home] .avatar-stage { left: 29%; height: min(50vw, 83dvh); }
+.studio[data-look=ink][data-view=home] .chat { left: 57%; width: min(35vw, 540px); }
+[data-look=ink] .welcome h1 {
+  font: 780 min(9.4vw,15.5dvh,142px)/.89 var(--display);
+  font-variation-settings: 'opsz' 36;
+  letter-spacing: -.05em;
+}
+@media (min-width: 1700px) {
+  .studio[data-look=ink][data-view=home] .avatar-stage { left: calc(50% - 340px); height: min(800px,83dvh); }
+  .studio[data-look=ink][data-view=home] .chat { left: calc(50% + 120px); }
+}
+[data-look=ink] .welcome em span { color: var(--red); }
+[data-look=ink] .welcome p { color: var(--ink); }
+[data-look=ink][data-view=home] .choices { border-top: 3px solid; }
+[data-look=ink][data-view=home] .choices button {
+  border-bottom: 1px solid var(--ink);
+  font-family: var(--display);
+  font-weight: 640;
+  font-size: clamp(20px, 2vw, 32px);
+  gap: 14px;
+}
+[data-look=ink][data-view=home] .choices button::before {
+  content: '';
+  background: var(--red);
+  width: .51em;
+  height: .51em;
+  border-radius: 50%;
+  transition: transform .3s var(--ease);
+}
+[data-look=ink][data-view=home] .choices button:is(:hover,:focus-visible) { color: var(--accent); }
+[data-look=ink][data-view=home] .choices button:is(:hover,:focus-visible)::before { transform: scale(1.34); }
+[data-look=ink][data-view=home] .choices .forward { stroke-width: 2.7; }
+[data-look=ink] :is(h2,h3,h4) { font-weight: 710; }
+[data-look=ink]:not([data-view=home]) .chat { border-color: var(--ink); box-shadow: 6px 6px var(--red); }
+[data-look=ink] .reply-header { border-bottom: 2px solid; }
+[data-look=ink] :is(.choices button, .action) { border-radius: 0; }
+[data-look=ink] .choices button[aria-expanded=true] { background: var(--accent); }
+@media (max-aspect-ratio: 1/1) {
+  .studio[data-look=ink][data-view=home] .avatar-stage { left: auto; height: min(88vw, 50dvh, 94dvh - 250px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .studio[data-look=ink][data-view=home] .chat { left: auto; width: min(83vw, 500px); }
+  [data-look=ink] .welcome h1 { font-size: min(13vw, 7dvh, 73px); }
+  [data-look=ink][data-view=home] .choices button { font-size: clamp(19px,3.1vw,24px); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .studio[data-look=ink][data-view=home] .chat { width: 41%; left: 54%; }
+  [data-look=ink] .welcome h1 { font-size: min(6.4vw, 11dvh); }
+  [data-look=ink][data-view=home] .choices button { font-size: 17px; }
+}

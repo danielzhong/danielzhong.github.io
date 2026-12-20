@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3f1ea" />
+    <meta name="description" content="Explore Daniel Zhong’s computer graphics, real-time rendering and game projects, read his résumé, or get in touch." />
+    <title>Daniel Zhong — Graphics Software Engineer</title>
+    <link rel="preload" href="/assets/daniel-graphite.webp" as="image" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23332f2c' d='M5 3h22q4 0 4 4v15q0 4-4 4H16l-6 5v-5H5q-4 0-4-4V7q0-4 4-4'/%3E%3Ccircle fill='%23f3f1ea' cx='11' cy='14' r='2'/%3E%3Ccircle fill='%23f3f1ea' cx='21' cy='14' r='2'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21v-1.5a6 6 0 0 1 6-5h3a6 6 0 0 1 6 5V21"/></symbol>
+      <symbol id="box" viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></symbol>
+      <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 8 6q1 1 2 0l8-6"/></symbol>
+      <symbol id="send" viewBox="0 0 24 24"><path d="M2.3 10.1 21.5 2.7l-5.4 18.6-5.2-7.9zM10.9 13.4 21.5 2.7M10.9 13.4l-.8 5.5 3.1-2.2"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+      <symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+      <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+      <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+      <symbol id="github" viewBox="0 0 24 24"><path d="M9 22v-3c-4.5 1.2-4-2.2-6-2.7M15 22v-3.9c0-1-.2-1.5-.7-2 3.5-.4 6.2-1.7 6.2-6.1 0-1.3-.5-2.6-1.5-3.5.4-1.2.4-2.4 0-3.6-1.5 0-3 .6-4.2 1.6a13 13 0 0 0-5.6 0C8 3.5 6.5 2.9 5 2.9c-.4 1.2-.4 2.4 0 3.6A5 5 0 0 0 3.5 10c0 4.4 2.7 5.7 6.2 6.1-.5.5-.7 1-.7 2V22"/></symbol>
+      <symbol id="linkedin" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="3"/><path d="M7.5 11v6m0-10v.2M11.5 17v-6m0 2.6a2.6 2.6 0 0 1 5.2 0V17"/></symbol>
+    </svg>
+    <main class="studio" data-view="home" data-look="graphite" data-pencil>
+      <div class="backdrop" aria-hidden="true"></div>
+      <div class="avatar-stage" aria-hidden="true">
+        <img class="avatar-fallback" src="/assets/daniel-graphite.webp" alt="" width="1254" height="1254" fetchpriority="high" />
+        <video class="avatar-motion" muted loop playsinline preload="metadata" poster="/assets/daniel-graphite.webp">
+          <source src="/assets/daniel-graphite-idle.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <section class="chat" aria-label="Daniel Zhong’s portfolio">
+        <svg class="balloon" viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <filter id="ink-only" color-interpolation-filters="sRGB">
+              <feColorMatrix values="0 0 0 0 .14  0 0 0 0 .13  0 0 0 0 .12  -1 0 0 1 0"/>
+            </filter>
+            <filter id="pencil-stroke" x="-12%" y="-20%" width="125%" height="140%">
+              <feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="3" seed="12" result="grain"/>
+              <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+          </defs>
+          <g class="to-right">
+            <path class="outline" d="M46 7 Q178 5 293 7 T554 6 Q594 5 593 44 Q592 96 594 155 Q624 164 650 144 Q637 176 594 181 Q591 278 594 371 Q595 413 554 413 Q414 412 298 413 T49 413 Q5 414 6 373 Q8 301 6 225 T7 47 Q6 6 46 7Z"/>
+            <path class="trace" d="M5 94 Q4 58 6 37 Q8 4 50 5 L144 7 M593 180 Q618 179 637 163 M595 316 Q597 358 594 386 Q592 410 564 412 L474 415 M312 413 L208 412"/>
+          </g>
+          <g class="to-top">
+            <path class="outline" d="M46 7 Q167 5 273 7 Q297 -4 304 -27 Q309 -6 334 7 Q434 8 554 6 Q594 5 593 44 Q592 96 594 168 T594 371 Q595 413 554 413 Q414 412 298 413 T49 413 Q5 414 6 373 Q8 301 6 225 T7 47 Q6 6 46 7Z"/>
+            <path class="trace" d="M5 94 Q4 58 6 37 Q8 4 50 5 L144 7 M595 316 Q597 358 594 386 Q592 410 564 412 L474 415"/>
+          </g>
+        </svg>
+        <div class="welcome">
+          <h1>Daniel <em>Zhong<svg aria-hidden="true" class="signature" viewBox="0 0 260 24" preserveAspectRatio="none">
+            <path pathLength="1" d="M3 19 Q93 1 212 6 Q140 5 49 19 Q143 6 254 12"/>
+          </svg></em></h1>
+          <p class="role">Graphics Software Engineer</p>
+        </div>
+        <div id="reply" hidden>
+          <header class="reply-header">
+            <h2 tabindex="-1" id="topic-title"></h2>
+            <div class="work-menu">
+              <div class="work-heading">
+                <h3 aria-live="polite" aria-atomic="true">
+                  <span class="skill-prefix">Skills <em>&amp;</em>&nbsp;</span><span class="applied-skill" hidden></span>Projects
+                  <span id="project-count"></span>
+                </h3>
+                <button type="button" class="clear-skill" aria-controls="project-list" hidden>Show all</button>
+              </div>
+            </div>
+            <button class="icon-button" id="dismiss" type="button" aria-label="Close reply"><svg><use href="#close"/></svg></button>
+          </header>
+          <div class="reply-content" role="region" aria-labelledby="topic-title" tabindex="0">
+            <div class="response about" id="about" hidden>
+              <img src="/assets/daniel.jpg" alt="Black and white portrait of Daniel Zhong" width="400" height="400" />
+              <div>
+                <h3>Hi, I’m <em>Daniel Zhong.</em></h3>
+                <p>I’m a graphics software engineer focused on real-time rendering and GPU programming.</p>
+                <p>I enjoy making complex scenes look better and run faster.</p>
+              </div>
+            </div>
+            <div class="response work" id="work" hidden>
+              <section class="skill-sheet" aria-label="Skills">
+                <dl class="skills">
+                  <dt>
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M3 17l9-15 9 15H3"/></svg>
+                    Graphics
+                  </dt>
+                  <dd>WebGPU, Vulkan, OpenGL, CUDA, GLSL, HLSL</dd>
+                  <dt>
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 7 3 12l6 5m6-11 6 5-6 6M14 3l-4 18"/></svg>
+                    Languages
+                  </dt>
+                  <dd>C++, C#, TypeScript, Python</dd>
+                  <dt>
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 16 16 3l5 4L8 20l-6 2zM4 16l4 4m5-14 5 4M4 21l-1-1M6 11 2 7l5-5 4 4M14 17l4 4 4-5-4-4M5 5l2 2m10 8 1 1"/></svg>
+                    Engines &amp; tools
+                  </dt>
+                  <dd>Unity, Unreal Engine, Houdini, Maya, Qt, RenderDoc, Nsight</dd>
+                </dl>
+              </section>
+              <div id="project-list"></div>
+            </div>
+            <div class="response contact" id="contact" hidden>
+              <h3>Get in <em>touch</em></h3>
+              <div class="contacts">
+                <a href="mailto:danielzhong2000@gmail.com"><svg><use href="#mail"/></svg>danielzhong2000@gmail.com<svg><use href="#arrow"/></svg></a>
+                <a href="https://www.linkedin.com/in/danielzhong-/" target="_blank" rel="noopener noreferrer"><svg><use href="#linkedin"/></svg>LinkedIn<svg><use href="#arrow"/></svg></a>
+                <a href="https://github.com/danielzhong" target="_blank" rel="noopener noreferrer"><svg><use href="#github"/></svg>GitHub<svg><use href="#arrow"/></svg></a>
+              </div>
+              <button id="preview" type="button" aria-haspopup="dialog" aria-controls="resume">
+                <svg class="sheet-icon" aria-hidden="true" viewBox="0 0 40 46">
+                  <path d="M7 5 4 41l25 3 2-6M10 2l18 1 8 9-2 28-27-2zM28 3l-1 10 9-1"/>
+                  <path d="m14 12 8 .5M13 19l17 1M13 24l15 1m-15 4 10 .5"/>
+                </svg>
+                <span>View <em>résumé</em></span><small>PDF · 1 page</small>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          <dialog id="resume" aria-labelledby="resume-title">
+            <header class="resume-toolbar">
+              <h3 id="resume-title">Résumé</h3>
+              <button id="zoom" type="button" aria-controls="resume-page">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="plus" d="M10 7v6"/></svg>
+                <span>Zoom in</span>
+              </button>
+              <a class="action primary" href="/assets/resume.pdf" download="Daniel-Zhong-Resume.pdf"><svg aria-hidden="true"><use href="#save"/></svg>Download PDF</a>
+              <button class="icon-button" id="close-resume" type="button" aria-label="Close résumé" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+            </header>
+            <div class="paper" id="resume-page" role="region" aria-label="Résumé preview" tabindex="0">
+              <img src="/assets/resume.png" loading="lazy" alt="Daniel Zhong’s one-page résumé. Download the PDF for selectable text." width="1700" height="2200"/>
+            </div>
+          </dialog>
+        </div>
+        <nav class="choices" aria-label="Suggested topics">
+          <button data-topic="about" type="button" aria-controls="reply"><svg aria-hidden="true"><use href="#person"/></svg><span>About</span></button>
+          <button data-topic="work" type="button" aria-controls="reply"><svg aria-hidden="true"><use href="#box"/></svg><span>Skills <em>&amp;</em> Projects</span></button>
+          <button data-topic="contact" type="button" aria-controls="reply"><svg aria-hidden="true"><use href="#send"/></svg><span>Contact <em>&amp;</em> Resume</span></button>
+        </nav>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

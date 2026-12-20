@@ -1,0 +1,151 @@
+/* A spread follows the available space inside the speech bubble. */
+[data-pencil][data-view=work] .reply-content {
+  container: folio / inline-size;
+  scrollbar-color: var(--line) transparent;
+}
+#work {
+  --label-weight: 480;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 8px 3.2cqw 12px;
+  animation: none;
+}
+
+/* Project count and reset stay above the scrolling gallery. */
+.work-menu { display: none; }
+[data-view=work] .work-menu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+}
+.studio[data-pencil][data-view=work] .reply-header {
+  position: relative;
+  inset: auto;
+  align-items: flex-start;
+  margin: 0 4% 0 6%;
+  gap: 0;
+}
+[data-pencil][data-view=work] #dismiss {
+  position: absolute;
+  top: 2px;
+  right: 0;
+}
+.work-menu .work-heading {
+  min-width: 0;
+  margin: 0;
+  min-height: 44px;
+  padding-right: 48px;
+  gap: 8px;
+}
+.work-menu .work-heading h3 {
+  display: inline-flex;
+  align-items: baseline;
+  font: 530 clamp(28px, 6cqw, 40px)/1 var(--display, serif);
+  letter-spacing: -.04em;
+}
+.work-menu #project-count {
+  align-self: flex-start;
+  margin: .3em 0 0 .55em;
+  font: italic 530 .5em/1 var(--display, serif);
+  color: var(--muted);
+}
+#project-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  counter-reset: page;
+}
+#project-list .project {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(42px, auto);
+  align-content: start;
+  min-width: 0;
+  padding: 17px 0 20px;
+  border-top: 1px solid var(--line);
+  counter-increment: page;
+}
+#work .media { display: contents; }
+#work .media-viewport {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100%;
+  max-height: max(145px, 42dvh);
+  border-radius: 1px;
+  background: #e7e4dd;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+#work .video-frame { background: #191815; }
+#work .start-video svg {
+  width: 48px;
+  height: 48px;
+  padding: 13px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+}
+#work .category {
+  grid-area: 2 / 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-weight: var(--label-weight);
+  line-height: 1.2;
+}
+#work .category::before {
+  content: counter(page, decimal-leading-zero);
+  font-variant-numeric: tabular-nums;
+  font: italic 570 18px/1 var(--display, serif);
+  color: var(--ink);
+}
+#work .gallery-controls {
+  grid-area: 2 / 2;
+  margin: 0;
+  gap: 0;
+  font-size: 12px;
+}
+#work .gallery-controls span { min-width: 60px; }
+#work .gallery-controls button {
+  width: 36px;
+  min-height: 36px;
+  border: 0;
+}
+#work .project :is(h4, p, .stack, .project-links) { grid-column: 1 / -1; }
+#work .project h4 {
+  font: 610 clamp(22px, 3.65cqw, 26px)/1.06 var(--display, serif);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+#work .project p { margin-top: 7px; font-size: 14px; line-height: 1.45; }
+#work .stack { margin-top: 8px; font-size: 12px; font-weight: var(--label-weight); color: var(--ink); }
+#work .project-links { margin-top: 2px; gap: 0 16px; font-size: 13px; }
+#work .project-links a { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line); }
+#work .project-links a:hover { text-decoration-color: currentColor; }
+#work .project-links svg { transition: transform .25s var(--ease); }
+#work .project-links a:hover svg { transform: translate(2px, -2px); }
+
+@container folio (min-width: 554px) {
+  #project-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 4cqw;
+  }
+  #project-list .project:nth-child(even) { --turn-delay: .09s; }
+}
+/* Fade in place. Translating an observed card can push it back outside the
+   scrollport and repeatedly retrigger its own IntersectionObserver. */
+[data-pencil][data-view=work] #reply { animation: show-spread .32s .14s ease-out backwards; }
+@keyframes show-spread { from { opacity: 0; } }
+#work .revealed > *, #work .media-viewport > * { animation: none; }
+#work .project.revealed:nth-child(n+3) {
+  animation: show-spread .36s var(--turn-delay, 0s) ease-out backwards;
+}
+@container folio (min-width: 554px) {
+  #work .project.revealed:nth-child(-n+4) { animation: none; }
+}

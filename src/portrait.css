@@ -1,0 +1,67 @@
+@import '@fontsource-variable/caveat';
+.studio[data-pencil] { --paper: #f7f6f2; }
+.studio[data-pencil]::before {opacity:.075;mix-blend-mode:normal}
+.scene {
+  position:relative;
+  aspect-ratio:1000/1060;
+  pointer-events:none;
+  container-type:inline-size;
+}
+.scene.pen-study {mix-blend-mode:multiply}
+.pen-study img {display:none}
+.pen-study::before {
+  content:"";
+  position:absolute;
+  width:96%;
+  aspect-ratio:1;
+  bottom:3%;
+  left:2%;
+  filter:contrast(1.06);
+  background:url('../docs/crayon/art/pen-dark.png') 0 0 / 200% 200% no-repeat;
+}
+[data-view=about] .pen-study::before {background-position:100% 0}
+[data-view=work] .pen-study::before {background-position:0 100%;width:86%;left:7%;bottom:1%}
+[data-view=contact] .pen-study::before {background-position:100% 100%}
+.thought {
+  position:absolute;
+  opacity:0;
+  top:3%;
+  left:7%;
+  width:91%;
+  text-align:center;
+  color:var(--ink);
+  font: 570 clamp(19px,8.6cqw,54px)/1 var(--hand);
+}
+.thought span {display:inline-block}
+.thought svg {width:39%;height:.22em;display:block;margin:.03em auto 0;stroke-width:2.4}
+.thought path {stroke-dasharray:1}
+
+.scene .thought {
+  z-index: 3;
+  transform: rotate(-4deg);
+}
+.scene .thought path { animation: none }
+.scene.coding .thought {
+  opacity: 1;
+  animation: write-skill 2.1s ease-in-out infinite;
+}
+.scene.coding .thought path { animation: underline-skill 2.1s ease-out infinite }
+@keyframes write-skill {
+  0%, 100% { opacity: 0; transform: translateY(8px) rotate(-4deg) }
+  13%, 88% { opacity: 1; transform: rotate(-4deg) }
+}
+@keyframes underline-skill {
+  0%, 6% { stroke-dashoffset: 1 }
+  39%, 100% { stroke-dashoffset: 0 }
+}
+
+/* Keep the longest caption above the hair on short phones. */
+@container (width < 194px) {
+  .scene .thought {
+    white-space: nowrap;
+    font-size: clamp(14px, 11cqw, 19px);
+    width: 125%;
+    left: -12.5%;
+    top: -1%;
+  }
+}

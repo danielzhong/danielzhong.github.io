@@ -1,0 +1,90 @@
+/* Keep filters in the project list on all screens. */
+.skill-sheet .skills {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px clamp(12px, 3cqw, 22px);
+  line-height: 1.5;
+}
+.skill-sheet dt {
+  position: relative;
+  padding-left: 1.55em;
+  font: italic 610 1.36em/1.15 var(--display);
+  letter-spacing: -.025em;
+}
+.skill-sheet dt svg {
+  position: absolute;
+  left: 0;
+  top: .08em;
+  width: 1em;
+  height: 1em;
+  stroke-width: 1.4;
+  transform: rotate(-5deg);
+}
+
+#work .skill-sheet { padding: 3px 0 19px; }
+#work .skills {
+  font-size: clamp(13px, 2.6cqw, 16px);
+  row-gap: 8px;
+}
+.work-menu h3 { white-space: nowrap; }
+.scene.coding .thought[data-skill] { animation: none; }
+.thought[data-skill] span { display: none; }
+.thought[data-skill]::before { content: attr(data-skill); }
+.scene.coding .thought[data-skill] path { animation: scribble .4s var(--ease) both; }
+.skill-sheet dd {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: .92em;
+  align-items: center;
+}
+.skill-sheet button {
+  min-height: 30px;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--line);
+}
+.skill-sheet button:is(:hover,:focus-visible) {
+  text-decoration-color: currentColor;
+}
+.skill-sheet button[aria-pressed=true] {
+  background: url('./mark.svg') 50% 96% / 100% 5px no-repeat;
+  text-decoration: none;
+  font-weight: 700;
+}
+.clear-skill {
+  font: italic 600 21px/1 var(--display);
+  min-height: 42px;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: .15em;
+}
+.clear-skill:is(:hover,:focus-visible) { text-decoration-color: currentColor; }
+@container folio (width < 490px) {
+  #work .skill-sheet .skills { grid-template-columns: 27% 1fr; gap: 6px 12px; }
+  #work .skill-sheet dt { font-size: 17px; padding: 0; }
+  #work .skill-sheet svg { display: none; }
+  .skill-sheet dd { column-gap: .8em; }
+  .skill-sheet button { min-height: 28px; }
+}
+@container (width < 490px) {
+  .work-heading:has(.clear-skill:not([hidden])) h3 { font-size: clamp(19px, 6.3cqw, 27px); }
+  .work-menu .work-heading { padding-right: 40px; }
+  .clear-skill { font-size: 18px; }
+}
+@media (max-height: 735px) and (orientation: portrait) {
+  .studio[data-pencil][data-view=work] { --portrait: 21dvh; --frame: 68dvh; }
+}
+
+@container (width < 335px) {
+  .work-menu .work-heading h3 { font-size: 24px; }
+  .work-menu .work-heading:has(.clear-skill:not([hidden])) h3 { font-size: 18px; }
+}
+@container folio (width < 300px) {
+  #work .skill-sheet .skills { grid-template-columns: 25% 1fr; }
+  .skill-sheet dd { column-gap: .6em; }
+  .skill-sheet button { min-width: 24px; min-height: 25px; }
+}

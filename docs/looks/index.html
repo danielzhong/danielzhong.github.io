@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Daniel Zhong · 作品集视觉提案</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #1d1e20; color: #f7f7f8; font: 16px/1.45 system-ui, sans-serif; }
+      main { max-width: 1920px; margin: auto; padding: 5vw 4vw; }
+      header, nav, footer, a span { display: flex; align-items: center; justify-content: space-between; }
+      header { gap: 20px; flex-wrap: wrap; padding-bottom: 28px; border-bottom: 1px solid #48484a; }
+      h1 { font-weight: 550; font-size: clamp(22px,2vw,32px); letter-spacing: -.04em; margin: 0; }
+      nav { padding: 3px; border: 1px solid #48484a; border-radius: 40px; }
+      button { border: 0; background: transparent; font: inherit; color: #cfcfd1; font-size: 14px; padding: 9px 18px; border-radius: 32px; cursor: pointer; }
+      [aria-pressed=true] { background: #f7f7f8; color: #1d1e20; }
+      section { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; margin: 4vw auto; }
+      a { text-decoration: none; color: inherit; }
+      a span { margin-top: 16px; gap: 12px; font-size: 17px; }
+      a span::after { content: '↗'; margin-left: auto; }
+      a img { width: 100%; aspect-ratio: 1360 / 820; display: block; transition: transform .2s; }
+      a:hover img { transform: translateY(-4px); }
+      .phones { max-width: 1080px; }
+      .phones img { aspect-ratio: 390 / 844; max-height: 61vh; width: auto; max-width: 100%; margin: auto; }
+      footer { color: #acacaf; gap: 16px; font-size: 14px; border-top: 1px solid #48484a; padding-top: 20px; flex-wrap: wrap; }
+      footer a { text-decoration: underline; text-underline-offset: 4px; }
+      @media(max-width: 850px) {
+        section { grid-template-columns: 1fr; gap: 34px; margin-block: 36px; }
+        main { padding: 26px 20px; }
+        a span { margin-top: 10px; }
+        .phones img { max-height: 70vh; }
+      }
+      @media(prefers-reduced-motion: reduce) { a:hover img { transform: none; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>作品集视觉提案</h1>
+        <nav aria-label="预览尺寸">
+          <button aria-pressed="true" value="1360">桌面</button>
+          <button aria-pressed="false" value="390">手机</button>
+        </nav>
+      </header>
+      <section aria-label="点击画面打开交互预览">
+        <a href="/?look=graphite"><img src="graphite-1360.jpg" alt="铅笔肖像和手写标题"><span>01　铅笔手稿</span></a>
+        <a href="/?look=ink"><img src="ink-1360.jpg" alt="侧面剪影、朱红圆日和飞鸟"><span>02　朱红版画</span></a>
+        <a href="/?look=points"><img src="points-1360.jpg" alt="黑底银色颗粒肖像"><span>03　银色点云</span></a>
+      </section>
+      <footer>
+        <span>点击画面进入交互预览。在首页按 1、2、3 切换风格。</span>
+        <a href="/">打开黑白铅笔互动版</a>
+        <a href="/?portrait=a">回看已保存的 A 版</a>
+      </footer>
+    </main>
+    <script>
+      const buttons = document.querySelectorAll('button');
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          for (const item of buttons) item.setAttribute('aria-pressed',String(item === button));
+          document.querySelector('section').classList.toggle('phones',button.value === '390');
+          for (const image of document.images) {
+            image.src = image.src.replace(/-\d+\.jpg$/, '-' + button.value + '.jpg');
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

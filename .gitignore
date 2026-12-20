@@ -1,4 +1,8 @@
 _site
 .sass-cache
 .jekyll-metadata
+node_modules/
+dist/
+.DS_Store
+*.tsbuildinfo
 Gemfile.lock
