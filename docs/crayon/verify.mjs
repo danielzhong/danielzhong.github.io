@@ -10,7 +10,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 // Visit each directed transition once, including all three return paths.
 const route = 'home about work contact home work about contact work home contact about home'.split(' ');
 
-// A playing video can still be transparent for a single composited frame.
+// The decoder can be playing even when the visible surface is blank.
 // Sample the rendered page, excluding the dialogue and all its text.
 async function recordPortrait(page, touch) {
   const session = await page.context().newCDPSession(page);
@@ -58,11 +58,13 @@ async function verify(viewport, touch) {
   async function playing(name, loop) {
     await page.waitForFunction(({ name, loop }) => {
       const video = document.querySelector('.scene.ready video.live');
+      const surface = document.querySelector('.scene canvas');
       if (!video || video.loop !== loop || video.paused || !video.muted || !video.playsInline) return false;
       const file = new URL(video.currentSrc).pathname.split('/').pop();
       const clip = file.replace(/(-[A-Za-z0-9_-]{8})?\.mp4$/, '');
       return clip === name && video.currentTime > .1 && video.videoWidth === 800 &&
-        video.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+        surface?.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+        getComputedStyle(video).opacity === '0';
     }, { name, loop }, { timeout: 15000 }).catch(error => {
       throw new Error('Expected visible playback of ' + name + ' at ' + viewport.width + 'px', { cause: error });
     });
@@ -70,6 +72,7 @@ async function verify(viewport, touch) {
 
   await playing('home', true);
   const checkFrames = await recordPortrait(page, touch);
+  const wrapped = new Set();
   for (let i = 1; i < route.length; i++) {
     const view = route[i];
     const choice = page.locator(view === 'home' ? '#dismiss' : '[data-topic=' + view + ']');
@@ -79,6 +82,25 @@ async function verify(viewport, touch) {
     await playing(view, true);
     assert.equal(await page.locator('.studio').getAttribute('data-view'), view);
     if (view === 'work') await page.locator('.scene.coding .thought span').waitFor();
+    if ((view === 'about' || view === 'contact') && !wrapped.has(view)) {
+      // Include a real loop boundary, then interrupt the widest point of
+      // the wave or the fully extended envelope rather than a resting pose.
+      const video = page.locator('.scene video.live');
+      await video.evaluate(async (element, time) => {
+        const start = performance.now();
+        let last = element.currentTime;
+        let wrapped = false;
+        while (performance.now() - start < 12000) {
+          await new Promise(requestAnimationFrame);
+          const now = element.currentTime;
+          if (now < last - 1) wrapped = true;
+          if (wrapped && now >= time) return;
+          last = now;
+        }
+        throw Error('Gesture did not loop');
+      }, view === 'about' ? .53 : 1.2);
+      wrapped.add(view);
+    }
   }
   const count = await checkFrames();
   assert.deepEqual(errors, []);

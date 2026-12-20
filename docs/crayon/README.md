@@ -10,11 +10,11 @@ The portrait in `art/home.webp` sets the drawing style. The [key poses](./cels/d
 
 ## Playback
 
-The browser plays silent 800 × 848 H.264 clips in `loops/`. Each scene has a WebP poster. The four loops run for 6 seconds at home and 4.5 seconds in each topic. Transitions use 36 frames to or from home and 58 frames between topics. Entering or leaving Skills & Projects adds eight frames to either timing. Each transition starts and ends on the matching loops' first drawings.
+The browser plays silent 800 × 848 H.264 clips in `loops/`. Each scene has a WebP poster. The four loops run for 6 seconds at home and 4.5 seconds in each topic. Turns take 44 frames to or from home and 76 frames between topics. Home and Contact exits include 12 extra frames so the player can match the current head tilt or envelope extension. Keep the timing of these poses in `draw/film.js` and `src/character.ts` in sync.
 
 At home the second video slot prepares the desk entrance. Pointer entry or keyboard focus can change the queued transition. The first two project covers load during idle time. Data Saver skips these preloads. Other covers load as they approach the visible area of the project list.
 
-When a turn ends, the last drawing stays behind the next loop while the browser paints its first frames. Both video slots are reserved for 110 ms during the handoff. A quick second click updates the destination without clearing the visible frame. Reduced motion and blocked playback use stills.
+The two videos decode offscreen. A single canvas shows the last complete drawing until the next frame is ready. When leaving About, the player waits for an upright hand before starting the next clip. A quick second click updates the destination without clearing the visible frame. Reduced motion or blocked playback uses the matching still.
 
 ## Playback check
 

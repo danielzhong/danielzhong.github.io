@@ -2,14 +2,16 @@
 // registered to the drawings so it never shimmers independently of the pose.
 export const fps = 60;
 const loops = {home:6, about:4.5, work:4.5, contact:4.5};
+// The player can enter partway through a short return to the neutral pose.
+// Zero means the drawing is already neutral at the start of the clip.
+export const lead = {home: 12, about: 0, work: 0, contact: 12};
 export const durations = {};
 for (const [scene, seconds] of Object.entries(loops)) {
   durations[scene] = Math.round(seconds * fps);
   for (const other in loops) if (scene !== other) {
     const throughRest = scene !== 'home' && other !== 'home';
-    // Allow for the longer travel of the desk and the change in framing.
-    const atDesk = scene === 'work' || other === 'work';
-    durations[scene+'-'+other] = (throughRest ? 58 : 36) + (atDesk ? 8 : 0);
+    // Give a full arm movement time to clear the edge of the paper.
+    durations[scene+'-'+other] = lead[scene] + (throughRest ? 76 : 44);
   }
 }
 const clamp = n => Math.max(0,Math.min(1,n));
@@ -97,12 +99,11 @@ function crayonBrush(art, target) {
 }
 
 export async function makeFilm(canvas) {
-  const [art,turns,hands]=await Promise.all(['daniel','turns','hands'].map(sheet));
+  const [art,hands]=await Promise.all(['daniel','hands'].map(sheet));
   const c=canvas.getContext('2d',{alpha:false,willReadFrequently:true});
   c.imageSmoothingQuality='high';
   const mark=crayonBrush(art,c);
   const palm=lift(hands,491,51,286,365);
-  const folded=lift(turns,566,744,124,159);
   const letter=lift(hands,841,916,402,252);
 
   function clip(path,paint) {
@@ -153,8 +154,7 @@ export async function makeFilm(canvas) {
     });
   }
 
-  function idle(time) {
-    const attention=bell(time,1.04,1.86,3.36,4.42);
+  function idle(time,attention=bell(time,1.04,1.86,3.36,4.42)) {
     const blink=bell(time,1.08,1.17,1.205,1.325)+bell(time,4.51,4.59,4.63,4.75);
     mount(-44,36,1.67,()=>{
       front(blink,attention,-2.4*cycle(time/3)+1.4*attention,
@@ -162,34 +162,30 @@ export async function makeFilm(canvas) {
     });
   }
 
-  // Draw the same inked forearm all the way up, matching the angle at the
-  // open palm. The initial curled hand opens as it clears the shoulder.
+  // Carry the same hand through the edge of the page and into the wave.
+  // The loop owns the blinks so two adjacent turns can't blink twice.
   function greeting(q,time) {
     const s=ease(q);
-    const drift=cycle(time/4.5);
-    const blinking=bell(q,.05,.21,.28,.49)+bell(time,1.44,1.53,1.575,1.71)+bell(time,3.69,3.77,3.81,3.93);
+    // Blink on the outer arc. Every centre crossing now matches the open
+    // eyes, head position and wrist angle at the start of the exit film.
+    const blinking=bell(time,1.55,1.65,1.69,1.82)+bell(time,3.8,3.89,3.93,4.06);
     const weight=bell(time,0,.27,1.98,2.55)+.7*bell(time,3.08,3.47,4.13,4.5);
-    const swing=weight*cycle(time/.75);
+    const arc=cycle(time/.75);
+    const swing=weight*arc*(.55+.45*arc*arc);
+    const drift=cycle(time/4.5)*swing*swing;
     mount(-44+40*s,36+4*s,1.67-.035*s,()=>{
       front(blinking,s,-3*s-2.5*drift,.024*s-.017*swing);
-      if(q<=.04)return;
-      const rise=ease(q,.06,.95);
-      const curl=ease(q,.25,.76);
-      const y=425+343*(1-rise)-9*bell(q,.6,.82,.85,1);
-      const x=126+59*(1-rise)-23*cycle(.5*rise);
-      const lean=.055*swing-.13*(1-rise);
+      if(!q)return;
+      const y=425+370*(1-s);
+      const x=126+54*(1-s)-20*cycle(.5*s);
+      const lean=.055*swing-.13*(1-s);
       clip('M0 0H627V595H0Z',()=>{
         c.translate(x-126,y-425);
         place(126,425,lean,()=>{
-          place(126,427,.314*swing-.32*(1-rise)+.04*drift,()=>{
-            if(curl<.45) {
-              c.drawImage(folded,62,265,127,164);
-            } else {
-              // The palm sheet includes a second cuff. Stop before it and
-              // carry only the inked wrist under the forearm's cuff.
-              c.drawImage(palm,0,0,286,282,42,235,183,182);
-              for(let y=416;y<440;y+=8) c.drawImage(palm,0,275,286,7,42,y,183,9);
-            }
+          place(126,427,.314*swing-.24*(1-s)+.04*drift,()=>{
+            // Stop before the second cuff on the sheet.
+            c.drawImage(palm,0,0,286,282,42,235,183,182);
+            for(let y=416;y<440;y+=8) c.drawImage(palm,0,275,286,7,42,y,183,9);
           });
           // Follow the upper edge of the knit without masking the palm.
           clip('M30 441 L75 423 L82 414 L91 410 Q111 430 144 426 L157 420 L165 424 L168 432 L163 469 Q182 500 165 554 L152 586 L99 608 H30Z',()=>{
@@ -218,21 +214,20 @@ export async function makeFilm(canvas) {
     });
   }
 
-  function offer(q,time) {
+  function offer(q,time,extend=bell(time,.62,1.18,1.6,2.5)) {
     const s=ease(q);
-    const blink=bell(q,.10,.26,.32,.54)+bell(time,1.73,1.82,1.86,1.97)
+    const blink=bell(time,1.73,1.82,1.86,1.97)
       +bell(time,3.83,3.91,3.95,4.06);
-    const extend=bell(time,.62,1.18,1.6,2.5);
-    const drift=cycle(time/4.5);
+    // The envelope and the nod share a pose on both sides of the cut.
+    const drift=.8*extend+.2*cycle(time/4.5);
     mount(-44+26*s,36+9*s,1.67-.06*s,()=>{
       front(blink,s,4*extend-2*drift,.017*s-.035*extend);
-      if(q<=.07)return;
-      const reach=ease(q,.07,.93);
-      const size=338+82*reach+14*extend;
-      const y=602-229*reach-8*bell(q,.55,.81,.82,1)-6*extend+2.3*drift;
-      const x=326-size/2+23*(1-reach);
+      if(!q)return;
+      const size=350+70*s+14*extend;
+      const y=373+244*(1-s)-6*extend+2.3*drift;
+      const x=326-size/2+19*(1-s);
       clip('M0 0H627V592H0Z',()=>{
-        place(326,y+125,-.18*(1-reach)-.014*drift,()=>{
+        place(326,y+125,-.11*(1-s)-.014*drift,()=>{
           c.drawImage(letter,x,y,size,size*252/402);
         });
       });
@@ -267,8 +262,12 @@ export async function makeFilm(canvas) {
     if(!to) {
       if(from==='home') idle(i/fps);
       else poses[from](1,i/fps);
+    } else if(i<lead[from]) {
+      const weight=1-ease(i/lead[from]);
+      if(from==='home') idle(0,weight);
+      else offer(1,0,weight);
     } else {
-      const p=i/(durations[name]-1);
+      const p=(i-lead[from])/(durations[name]-lead[from]-1);
       if(from==='home') poses[to](p,0);
       else if(to==='home') poses[from](1-p,0);
       else if(p<.5) poses[from](1-2*p,0);
