@@ -36,6 +36,36 @@ async function verifyColdStart() {
   await page.close();
 }
 
+// Projects must work as the first gesture, without a tap to unlock Home.
+async function verifyFirstTap() {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  });
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (!navigator.userActivation.hasBeenActive) {
+        return Promise.reject(new DOMException('Autoplay blocked', 'NotAllowedError'));
+      }
+      return play.call(this);
+    };
+  });
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => {
+    const [turn, loop] = document.querySelectorAll('.scene video');
+    return turn.src.includes('/home-work-') && loop.src.includes('/work-') &&
+      turn.paused && loop.paused && turn.readyState >= 2 && loop.readyState >= 2;
+  }, undefined, { timeout: 8000 });
+  await page.locator('[data-topic=work]').tap();
+  await page.waitForFunction(() => {
+    const video = document.querySelector('.scene.ready.coding video.live');
+    return video?.loop && video.currentTime > .3 && !video.paused;
+  }, undefined, { timeout: 6000 });
+  console.log('Projects played on the first tap after reload with autoplay blocked');
+  await page.close();
+}
+
 // A WebKit decoder can advance currentTime without notifying an invisible
 // video's frame callbacks. Check canvas draws, not just the media clock.
 async function verifyFrameFallback() {
@@ -205,6 +235,7 @@ async function verify(viewport, touch) {
 
 try {
   await verifyColdStart();
+  await verifyFirstTap();
   await verifyFrameFallback();
   await verify({ width: 1440, height: 855 }, false);
   await verify({ width: 390, height: 844 }, true);

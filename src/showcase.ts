@@ -27,6 +27,7 @@ function projectCard(project: Project, observer: IntersectionObserver | null) {
   const cover = new Image();
   cover.alt = '';
   cover.decoding = 'async';
+  cover.fetchPriority = 'low';
   // Keep the multi-megabyte GIFs in project details on phones.
   const src = coverUrl(project);
   const thumbnail = stillCovers.matches ? src.replace(/\.gif$/, '.webp') : src;

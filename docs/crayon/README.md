@@ -16,7 +16,7 @@ The home loop runs for 6 seconds and the other loops run for 4.5 seconds. Turns 
 
 Two video elements alternate between playing and preparing the next clip. Once the home loop has buffered, the spare element prepares the turn to Projects. Compact players also prepare that turn from About. Pointer entry or keyboard focus can request another turn. Data Saver skips speculative downloads. On phones the project covers wait until the gallery opens, and the two animated GIFs load only in project details.
 
-The opening poster stays visible while the first video loads, even if the request takes more than five seconds. If autoplay is blocked, the next tap, click, or key press retries playback. Reduced motion keeps the still drawing.
+The opening poster stays visible while the first video loads, even if the request takes more than five seconds. When autoplay is blocked on a compact screen, the two idle video elements can preload the turn to Projects and the typing loop before the first tap. A topic tap starts playback before the gallery mounts. Reduced motion keeps the still drawing.
 
 The videos decode offscreen. A single canvas shows the last complete drawing until the next frame is ready. Turns play at 1.2× and loops play at normal speed. When leaving About mid-wave, the hand finishes its current arc at normal speed on compact screens or 1.5× on larger screens until it reaches the next upright pose. A quick second click updates the destination without clearing the visible frame. Reduced motion or blocked playback uses the matching still.
 

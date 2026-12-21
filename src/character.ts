@@ -102,15 +102,15 @@ export function animate(scene: HTMLElement) {
     prepare(anchor + '-work');
   }
 
-  function prepare(name: string): Clip {
+  function prepare(name: string, slot?: HTMLVideoElement): Clip {
     const path = compact
       ? new URL(`../docs/crayon/mobile/${name}.mp4`, import.meta.url).href
       : new URL(`../docs/crayon/loops/${name}.mp4`, import.meta.url).href;
-    // Only two decoders, including on touch devices. Reuse the inactive
-    // one for the next turn instead of decoding every possible destination.
-    const video = films[0] === live?.video ? films[1] : films[0];
+    // Keep the current drawing alive and reuse a buffered clip if possible.
+    const spare = films.filter(film => film !== live?.video);
+    const video = slot ?? spare.find(film => film.src === path) ?? spare[0];
     video.muted = true;
-    video.loop = name === goal;
+    video.loop = !name.includes('-');
     if (video.src !== path || video.error) video.src = path;
     // Seek during anticipation. Recheck on selection in case the pose changed.
     const offset = video.loop ? 0 : cue(anchor, live?.loop ? frameTime : 0);
@@ -185,6 +185,15 @@ export function animate(scene: HTMLElement) {
       if (awake && (pending === clip || live === clip)) {
         blocked = error instanceof DOMException && error.name === 'NotAllowedError';
         still();
+        // Without autoplay the home loop never becomes live, so primeWork()
+        // never runs. The poster owns the screen and both slots are free.
+        if (blocked && compact && !saveData && goal === 'home' && clip.name === 'home') {
+          prepare('home-work', films[0]);
+          prepare('work', films[1]);
+        } else if (!blocked && !clip.loop) {
+          // A failed turn should not strand the destination on its poster.
+          advance();
+        }
       }
     }
   }
@@ -295,8 +304,10 @@ export function animate(scene: HTMLElement) {
       if (!awake || !live?.loop || pending || next === anchor || saveData) return;
       prepare(anchor + '-' + next);
     },
-    pose(next: View) {
+    pose(next: View, userGesture: boolean) {
       goal = next;
+      // Start the requested clip inside the tap, before mounting the gallery.
+      if (userGesture) blocked = false;
       refresh();
     }
   };

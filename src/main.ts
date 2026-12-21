@@ -36,10 +36,10 @@ if (window.requestIdleCallback && !saveData && matchMedia('(hover: hover)').matc
   window.requestIdleCallback(prepareProjects);
 }
 
-function show(view: View) {
+function show(view: View, userGesture = false) {
   if (current === 'work') showcase?.leave();
   // Start decoding before laying out the reply, including the project grid.
-  cast.pose(view);
+  cast.pose(view, userGesture);
   const settle = transition(view);
   current = view;
   studio.dataset.view = view;
@@ -71,7 +71,7 @@ for (const button of [...choices, dismiss]) {
   button.addEventListener('focus', () => {
     if (button.matches(':focus-visible')) cast.anticipate(destination());
   });
-  button.addEventListener('click', () => show(destination()));
+  button.addEventListener('click', event => show(destination(), event.isTrusted));
 }
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || event.defaultPrevented || document.fullscreenElement) return;
