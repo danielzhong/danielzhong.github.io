@@ -11,7 +11,7 @@ export type Project = {
   videoLink?: string;
 } & ({ image: string; video?: string } | { image?: never; video: string });
 
-// Every video ships with a same-name poster and an alternate WebM source.
+// Videos and animated GIFs ship with a same-name WebP poster.
 export function coverUrl(project: Project) {
   return project.image !== undefined ? project.image : project.video.replace('.mp4', '.webp');
 }

@@ -10,21 +10,21 @@ The portrait in `art/home.webp` sets the drawing style. The [key poses](./cels/d
 
 ## Playback
 
-The browser picks a set of silent H.264 clips when the page opens. Portraits up to 250 CSS pixels wide use the 500 × 530 clips in `mobile/`. Larger portraits use the 800 × 848 originals in `loops/`. Both sets play at 60 fps and share the same WebP posters. Rotating the device keeps the current decoder and canvas intact.
+The browser picks a set of silent H.264 clips when the page opens. Viewports up to 500 CSS pixels wide and portraits up to 250 CSS pixels wide use the 500 × 530 clips in `mobile/`. Larger portraits use the 800 × 848 originals in `loops/`. Both sets are encoded at 60 fps and share the same WebP posters. Rotating the device keeps the current decoder and canvas intact.
 
 The home loop runs for 6 seconds and the other loops run for 4.5 seconds. Turns take 44 frames to or from home and 76 frames between topics. Home and Contact exits include 12 extra frames so the player can match the current head tilt or envelope extension. Keep the timing of these poses in `draw/film.js` and `src/character.ts` in sync.
 
-The active loop buffers before any speculative turns load. Touch devices can prepare three possible turns, and devices with hover or a slow connection prepare one at home. Pointer entry or keyboard focus can request a turn earlier. On phones the project covers wait until the gallery opens. Data Saver skips speculative downloads.
+Two video elements alternate between playing and preparing the next clip. Once the home loop has buffered, the spare element prepares the turn to Projects. Compact players also prepare that turn from About. Pointer entry or keyboard focus can request another turn. Data Saver skips speculative downloads. On phones the project covers wait until the gallery opens, and the two animated GIFs load only in project details.
 
 The opening poster stays visible while the first video loads, even if the request takes more than five seconds. If autoplay is blocked, the next tap, click, or key press retries playback. Reduced motion keeps the still drawing.
 
-The videos decode offscreen. A single canvas shows the last complete drawing until the next frame is ready. Turns play at 1.2× and loops play at normal speed. When leaving About mid-wave, the hand finishes its current arc at 1.5× until it reaches the next upright pose. A quick second click updates the destination without clearing the visible frame. Reduced motion or blocked playback uses the matching still.
+The videos decode offscreen. A single canvas shows the last complete drawing until the next frame is ready. Turns play at 1.2× and loops play at normal speed. When leaving About mid-wave, the hand finishes its current arc at normal speed on compact screens or 1.5× on larger screens until it reaches the next upright pose. A quick second click updates the destination without clearing the visible frame. Reduced motion or blocked playback uses the matching still.
 
-Both the canvas and the still use the same SVG filter to turn the paper in the source into transparency. The page supplies the only visible paper texture. The mobile playback check hides that texture and tests the alpha channel of both versions of the waving portrait.
+Both the canvas and the still use the same SVG filter to turn the paper in the source into transparency. On touch screens, the bubble keeps its drawn outlines without the large displacement filter or full-screen grain overlay. If WebKit stops delivering video frame callbacks for 90 ms, the player switches to the display clock and skips duplicate source frames.
 
 ## Playback check
 
-With Playwright and Chromium available, run `node docs/crayon/verify.mjs` against `npm run preview` on port 4173. Pass a URL as the first argument to check a different server or the deployed site. The script delays the first mobile video to check startup recovery and request order. It also plays every loop and transition with desktop clicks and mobile taps, checks video resolution and playback speed, and scans the captured frames for a missing character. It accepts `PLAYWRIGHT_PATH` and `CHROMIUM_PATH` for external installations.
+With Playwright and Chromium available, run `node docs/crayon/verify.mjs` against `npm run preview` on port 4173. Pass a URL as the first argument to check a different server or the deployed site. The script delays the first mobile video to check startup recovery and request order. It also simulates missing frame callbacks, plays every loop and transition with desktop clicks and mobile taps, checks video resolution and playback speed, and scans the captured frames for a missing character. It accepts `PLAYWRIGHT_PATH` and `CHROMIUM_PATH` for external installations.
 
 ## Optional offline rendering
 

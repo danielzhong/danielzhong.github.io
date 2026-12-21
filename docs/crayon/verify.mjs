@@ -36,6 +36,34 @@ async function verifyColdStart() {
   await page.close();
 }
 
+// A WebKit decoder can advance currentTime without notifying an invisible
+// video's frame callbacks. Check canvas draws, not just the media clock.
+async function verifyFrameFallback() {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  });
+  await page.addInitScript(() => {
+    HTMLVideoElement.prototype.requestVideoFrameCallback = () => 0;
+    HTMLVideoElement.prototype.cancelVideoFrameCallback = () => {};
+    const original = CanvasRenderingContext2D.prototype.drawImage;
+    window.draws = 0;
+    CanvasRenderingContext2D.prototype.drawImage = function (source, ...args) {
+      if (source instanceof HTMLVideoElement) window.draws++;
+      return original.call(this, source, ...args);
+    };
+  });
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.draws >= 10, undefined, { timeout: 5000 });
+  assert.equal(await page.locator('.scene video').count(), 2);
+  await page.locator('[data-topic=work]').tap();
+  await page.locator('.scene.coding').waitFor({ timeout: 5000 });
+  const before = await page.evaluate(() => window.draws);
+  await page.waitForFunction(n => window.draws >= n + 10, before, { timeout: 3000 });
+  assert.equal(await page.locator('.project img:is([src$=".gif"],[data-src$=".gif"])').count(), 0);
+  console.log('Mobile portrait kept drawing across a turn without video frame callbacks');
+  await page.close();
+}
+
 // An opaque rectangle can match the paper in one browser but not on another
 // display. Remove the page background and check the composited PNG's alpha.
 async function verifyInk(page, playing) {
@@ -177,6 +205,7 @@ async function verify(viewport, touch) {
 
 try {
   await verifyColdStart();
+  await verifyFrameFallback();
   await verify({ width: 1440, height: 855 }, false);
   await verify({ width: 390, height: 844 }, true);
 } finally {

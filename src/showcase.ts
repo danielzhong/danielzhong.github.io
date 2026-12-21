@@ -3,6 +3,8 @@ import { renderDetail } from './projectDetail';
 import { mountSkills } from './skills';
 import './folio.css';
 
+const stillCovers = matchMedia('(hover: none), (prefers-reduced-motion: reduce)');
+
 // Native lazy loading reaches far beyond this small, nested scroll area.
 function observeCovers(scroller: HTMLElement) {
   if (!('IntersectionObserver' in window)) return null;
@@ -24,12 +26,16 @@ function projectCard(project: Project, observer: IntersectionObserver | null) {
 
   const cover = new Image();
   cover.alt = '';
+  cover.decoding = 'async';
+  // Keep the multi-megabyte GIFs in project details on phones.
+  const src = coverUrl(project);
+  const thumbnail = stillCovers.matches ? src.replace(/\.gif$/, '.webp') : src;
   if (project.fitCover) cover.className = 'fit-cover';
   if (observer) {
-    cover.dataset.src = coverUrl(project);
+    cover.dataset.src = thumbnail;
     observer.observe(cover);
   } else {
-    cover.src = coverUrl(project);
+    cover.src = thumbnail;
   }
 
   const title = document.createElement('span');

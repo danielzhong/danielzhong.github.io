@@ -168,8 +168,10 @@
 }
 .choices [data-topic=work]::before { --icon-x: 50%; }
 .choices [data-topic=contact]::before { --icon-x: 100%; }
-.choices button:is(:hover,:focus-visible)::before { transform: translateY(-3px) rotate(-4deg); }
-.choices [data-topic=about]:is(:hover,:focus-visible)::before { animation: hello-mark .58s ease-in-out; }
+@media (hover: hover) {
+  .choices button:is(:hover,:focus-visible)::before { transform: translateY(-3px) rotate(-4deg); }
+  .choices [data-topic=about]:is(:hover,:focus-visible)::before { animation: hello-mark .58s ease-in-out; }
+}
 @keyframes hello-mark { 28% { transform: rotate(-14deg) } 62% { transform: rotate(8deg) } }
 .choices span { position: relative; }
 .choices span::after {
@@ -359,4 +361,17 @@
     grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
   }
   .scene { width: min(82%, 63dvh); }
+}
+
+/* A displacement map over the entire bubble is expensive at phone pixel
+   densities. Keep the hand-drawn paths on touch screens. */
+@media (hover: none), (pointer: coarse) {
+  .balloon, .signature, #dismiss svg, .choices button[aria-expanded=true] span::after {
+    filter: none;
+  }
+  /* Avoid blending a viewport-sized noise layer over every frame. */
+  .studio::before { display: none; }
+  .scene, .chat { transform: translateZ(0); }
+  .reply-content { contain: paint; }
+  .choices button:active { transform: none; }
 }

@@ -1,8 +1,7 @@
 import './portrait.css';
 import { mountLettering } from './lettering';
 
-const views = ['home', 'about', 'work', 'contact'] as const;
-export type View = typeof views[number];
+export type View = 'home' | 'about' | 'work' | 'contact';
 
 type Clip = {
   name: string;
@@ -14,10 +13,9 @@ type Clip = {
   cancelFrame?: () => void;
 };
 
-const connection = (navigator as Navigator & {
-  connection?: { saveData?: boolean; effectiveType?: string };
-}).connection;
-export const saveData = connection?.saveData;
+export const saveData = (navigator as Navigator & {
+  connection?: { saveData?: boolean };
+}).connection?.saveData;
 
 function drawing(view: View) {
   return new URL(`../docs/crayon/loops/${view}.webp`, import.meta.url).href;
@@ -42,23 +40,19 @@ function handUpright(time: number, previous = time) {
     Math.min(phase, halfWave - phase) <= .025 || phase < previous % halfWave;
 }
 
+function hasFrame(video: HTMLVideoElement) {
+  return video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && !video.seeking;
+}
+
 export function animate(scene: HTMLElement) {
   const poster = scene.querySelector('img')!;
   const films = [...scene.querySelectorAll('video')];
   const surface = scene.querySelector('canvas')!;
   // Choose one resolution for the session so a rotation never clears the ink.
-  const compact = scene.clientWidth <= 250;
+  const compact = matchMedia('(max-width: 500px)').matches || scene.clientWidth <= 250;
   if (compact) {
     surface.width = 500;
     surface.height = 530;
-  }
-  // A tap has no hover lead time. Reuse one paused slot per possible turn.
-  const warmAll = matchMedia('(hover: none)').matches && !saveData &&
-    (!connection?.effectiveType || connection.effectiveType === '4g');
-  while (warmAll && films.length < views.length) {
-    const video = films[0].cloneNode() as HTMLVideoElement;
-    scene.append(video);
-    films.push(video);
   }
   const ink = surface.getContext('2d', { alpha: false });
   const showSkills = mountLettering(scene);
@@ -72,6 +66,7 @@ export function animate(scene: HTMLElement) {
   let onscreen = true;
   let awake = false;
   let blocked = false;
+  let useVideoFrames = typeof films[0].requestVideoFrameCallback === 'function';
 
   function cancelPending() {
     clearTimeout(timeout);
@@ -96,29 +91,24 @@ export function animate(scene: HTMLElement) {
     showSkills(goal === 'work');
   }
 
-  function primeTurns() {
-    if (!live?.loop || live.primed || saveData || goal !== anchor || pending || !awake) return;
-    // A first frame is not a full buffer. Let the playing loop own the link
-    // until it can finish without competing with three speculative downloads.
+  function primeWork() {
+    if (!live?.loop || goal !== anchor || live.primed || saveData || pending || !awake) return;
+    // Opening the gallery is the heaviest switch. Prepare that turn once
+    // the current loop has buffered, before the project covers start loading.
+    if (anchor !== 'home' && !(compact && anchor === 'about')) return;
     const { buffered, duration } = live.video;
     if (!buffered.length || buffered.end(0) < duration - .05) return;
     live.primed = true;
-    if (!warmAll) {
-      if (anchor === 'home') prepare('home-work');
-      return;
-    }
-    const spare = films.filter(film => film !== (live?.video ?? films[0]));
-    for (const view of views) {
-      if (view !== anchor) prepare(anchor + '-' + view, spare.shift());
-    }
+    prepare(anchor + '-work');
   }
 
-  function prepare(name: string, slot?: HTMLVideoElement): Clip {
+  function prepare(name: string): Clip {
     const path = compact
       ? new URL(`../docs/crayon/mobile/${name}.mp4`, import.meta.url).href
       : new URL(`../docs/crayon/loops/${name}.mp4`, import.meta.url).href;
-    const free = films.filter(film => film !== live?.video);
-    const video = slot ?? free.find(film => film.src === path) ?? free[0];
+    // Only two decoders, including on touch devices. Reuse the inactive
+    // one for the next turn instead of decoding every possible destination.
+    const video = films[0] === live?.video ? films[1] : films[0];
     video.muted = true;
     video.loop = name === goal;
     if (video.src !== path || video.error) video.src = path;
@@ -134,9 +124,11 @@ export function animate(scene: HTMLElement) {
     const { video } = clip;
     if (!ink || !awake || video.paused || (clip !== live && clip !== pending)) return;
     clip.cancelFrame?.();
-    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && !video.seeking) {
+    if (hasFrame(video)) {
       const previous = frameTime;
-      ink.drawImage(video, 0, 0, surface.width, surface.height);
+      if (clip === pending || useVideoFrames || Math.floor(previous * 60) !== Math.floor(time * 60)) {
+        ink.drawImage(video, 0, 0, surface.width, surface.height);
+      }
       frameTime = time;
       if (clip === pending) {
         clearTimeout(timeout);
@@ -151,17 +143,26 @@ export function animate(scene: HTMLElement) {
         video.className = 'live';
         scene.classList.add('ready');
         showSkills(clip.loop && anchor === 'work');
-        if (clip.loop) primeTurns();
+        primeWork();
         advance();
-      } else if (pending?.state === 'waiting' && handUpright(time, previous)) {
+      } else if (pending?.state === 'waiting' && hasFrame(pending.video) && handUpright(time, previous)) {
         start(pending);
         return;
       }
     }
     if (video.ended) return;
-    if (typeof video.requestVideoFrameCallback === 'function') {
+    if (useVideoFrames) {
+      // WebKit can keep decoding an invisible video without delivering
+      // frame callbacks. Fall back to the display clock if that happens.
       const id = video.requestVideoFrameCallback((_, frame) => present(clip, frame.mediaTime));
-      clip.cancelFrame = () => video.cancelVideoFrameCallback(id);
+      const watchdog = window.setTimeout(() => {
+        useVideoFrames = false;
+        present(clip);
+      }, 90);
+      clip.cancelFrame = () => {
+        clearTimeout(watchdog);
+        video.cancelVideoFrameCallback(id);
+      };
     } else {
       const id = requestAnimationFrame(() => present(clip));
       clip.cancelFrame = () => cancelAnimationFrame(id);
@@ -191,9 +192,9 @@ export function animate(scene: HTMLElement) {
   function start(clip: Clip) {
     clearTimeout(timeout);
     clip.state = 'starting';
-    // Keep the last drawing moving over a slow connection, except when
-    // holding the upright hand for the start of an About exit.
-    if (anchor === 'about' || clip.video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+    // If Safari deferred preloading, keep drawing the current loop until
+    // play() resolves, even when the character is waving.
+    if (hasFrame(clip.video)) {
       live?.cancelFrame?.();
       live?.video.pause();
     }
@@ -223,12 +224,14 @@ export function animate(scene: HTMLElement) {
       pending = prepare(name);
     }
     if (pending.state || (live && !live.loop && !live.video.ended)) return;
-    if (live?.loop && anchor === 'about' && !live.video.paused && !handUpright(frameTime)) {
+    if (live?.loop && anchor === 'about' && !live.video.paused &&
+        (!handUpright(frameTime) || !hasFrame(pending.video))) {
       const next = pending;
       next.state = 'waiting';
-      // Finish only the current half-wave. Bound the wait if callbacks stall.
-      live.video.playbackRate = 1.5;
-      timeout = window.setTimeout(() => start(next), 280);
+      // A mid-wave rate change can stall WebKit's mobile decoder. Let the
+      // hand reach its next crossing at normal speed on compact screens.
+      if (!compact) live.video.playbackRate = 1.5;
+      timeout = window.setTimeout(() => start(next), compact ? 350 : 280);
     } else start(pending);
   }
 
@@ -250,7 +253,7 @@ export function animate(scene: HTMLElement) {
 
   for (const video of films) {
     video.addEventListener('progress', () => {
-      if (video === live?.video) primeTurns();
+      if (video === live?.video) primeWork();
     });
     video.addEventListener('ended', () => {
       if (video === live?.video) advance();
