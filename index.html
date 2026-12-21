@@ -24,6 +24,19 @@
     </svg>
     <main class="studio" data-view="home" data-pencil>
       <div class="scene" aria-hidden="true">
+        <svg class="ink-filter">
+          <defs>
+            <!-- Inverse luminance with headroom for off-white paper and H.264 noise. -->
+            <filter id="crayon-ink" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+              <feColorMatrix values="0 0 0 0 0
+                                     0 0 0 0 0
+                                     0 0 0 0 0
+                                     -.23 -.78 -.08 1 0" result="coverage"/>
+              <feFlood style="flood-color:var(--ink)"/>
+              <feComposite in2="coverage" operator="in"/>
+            </filter>
+          </defs>
+        </svg>
         <img src="/docs/crayon/loops/home.webp" alt="" fetchpriority="high" width="1000" height="1060" />
         <canvas width="800" height="848"></canvas>
         <video muted playsinline preload="auto" width="1000" height="1060"></video>

@@ -16,6 +16,8 @@ At home the second video slot prepares the desk entrance. Pointer entry or keybo
 
 The two videos decode offscreen. A single canvas shows the last complete drawing until the next frame is ready. When leaving About, the player waits for an upright hand before starting the next clip. A quick second click updates the destination without clearing the visible frame. Reduced motion or blocked playback uses the matching still.
 
+Both the canvas and the still use the same SVG filter to turn the paper in the source into transparency. The page supplies the only visible paper texture. The mobile playback check hides that texture and tests the alpha channel of both versions of the waving portrait.
+
 ## Playback check
 
 With Playwright and Chromium available, run `node docs/crayon/verify.mjs` against `npm run preview` on port 4173. Pass a URL as the first argument to check a different server or the deployed site. The script checks the tab title, plays every loop and transition with desktop clicks and mobile taps, and scans the captured frames for a missing character. It accepts `PLAYWRIGHT_PATH` and `CHROMIUM_PATH` for external installations.

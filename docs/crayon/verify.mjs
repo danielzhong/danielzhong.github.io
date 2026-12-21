@@ -10,6 +10,37 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 // Visit each directed transition once, including all three return paths.
 const route = 'home about work contact home work about contact work home contact about home'.split(' ');
 
+// An opaque rectangle can match the paper in one browser but not on another
+// display. Remove the page background and check the composited PNG's alpha.
+async function verifyInk(page, playing) {
+  await page.locator('[data-topic=about]').tap();
+  await playing('about', true);
+  await page.addStyleTag({ content: `
+    :root, .studio[data-pencil] { background: transparent; }
+    .studio[data-pencil]::before { display: none; }
+  ` });
+  for (const layer of ['canvas', 'img']) {
+    if (layer === 'img') {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.locator('.scene img:visible').evaluate(image => image.decode());
+    }
+    const portrait = page.locator('.scene ' + layer);
+    const png = await portrait.screenshot({ omitBackground: true });
+    const { paper, ink } = await page.evaluate(async data => {
+      const image = new Image();
+      image.src = 'data:image/png;base64,' + data;
+      await image.decode();
+      const ctx = new OffscreenCanvas(64, 64).getContext('2d');
+      ctx.drawImage(image, 0, 0, 64, 64);
+      const alpha = ctx.getImageData(0, 0, 64, 64).data.filter((_, i) => i % 4 === 3);
+      const corners = alpha.filter((_, i) => i < 8 * 64 && (i % 64 < 8 || i % 64 >= 56));
+      return { paper: Math.max(...corners), ink: alpha.some(a => a > 180) };
+    }, png.toString('base64'));
+    assert.equal(paper, 0, layer + ' still has a paper background');
+    assert.ok(ink, layer + ' lost the crayon strokes');
+  }
+}
+
 // The decoder can be playing even when the visible surface is blank.
 // Sample the rendered page, excluding the dialogue and all its text.
 async function recordPortrait(page, touch) {
@@ -103,6 +134,7 @@ async function verify(viewport, touch) {
     }
   }
   const count = await checkFrames();
+  if (touch) await verifyInk(page, playing);
   assert.deepEqual(errors, []);
   console.log(viewport.width + 'px passed all 4 loops and 12 transitions across ' + count + ' frames');
   await page.close();

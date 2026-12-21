@@ -6,17 +6,15 @@
   aspect-ratio:1000/1060;
   pointer-events:none;
   container-type:inline-size;
-  /* Black leaves the actual page color intact. White draws contrasting ink. */
-  mix-blend-mode: exclusion;
 }
+.ink-filter { position: absolute; width: 0; height: 0; }
 .scene :is(img, canvas) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  /* Turn the off-white paper in both the films and stills into solid black. */
-  filter: grayscale(1) brightness(1.055) invert(1);
+  filter: url(#crayon-ink) contrast(1.33);
 }
 .scene:not(.ready) canvas, .scene.ready img { visibility: hidden }
 /* Both decoders stay in the viewport. Only the canvas presents a frame. */
@@ -29,7 +27,7 @@
   left:7%;
   width:91%;
   text-align:center;
-  color:white;
+  color:var(--ink);
   font: 570 clamp(19px,8.6cqw,54px)/1 var(--hand);
 }
 .thought span {display:inline-block}
