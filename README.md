@@ -2,7 +2,7 @@
 
 [Portfolio](https://danielzhong.github.io/) · [Projects](https://danielzhong.github.io/?topic=work) · [Résumé](https://danielzhong.github.io/assets/resume.pdf) · [LinkedIn](https://www.linkedin.com/in/danielzhong-/) · [Email](mailto:danielzhong2000@gmail.com)
 
-I'm Daniel, a graphics software engineer focused on real-time rendering, GPU programming, and performance optimization. I studied Computer Graphics and Game Technology at the University of Pennsylvania.
+I'm Daniel, a graphics software engineer focused on real-time rendering, GPU programming, and performance optimization. I studied Computer Graphics and Game Technology at the University of Pennsylvania. I'm based in the U.S. and have unrestricted work authorization.
 
 This is my personal portfolio. I build renderers, simulations, and games, and I enjoy figuring out where a frame spends its time. The projects below explore how to draw more detail, simulate motion, and improve image quality within a frame budget.
 
