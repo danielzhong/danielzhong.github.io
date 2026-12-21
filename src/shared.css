@@ -218,11 +218,13 @@
   scrollbar-color: var(--line) transparent;
 }
 .reply-content:focus-visible { outline-offset: -2px; }
+/* Move the scrollport itself so the entrance offset doesn't add scrollable height. */
+[data-view=about] .reply-content,
+[data-view=contact] :is(.contact-heading, .reply-content) { animation: enter .38s var(--ease); }
 .about {
   min-height: 100%;
   align-content: center;
   padding: 8px 0 26px;
-  animation: enter .38s var(--ease);
   display: grid;
   grid-template-columns: 26% minmax(0, 1fr);
   align-items: center;
@@ -260,7 +262,6 @@
   grid-area: 1 / 1 / 2 / 3;
   font-size: clamp(28px, min(6.55cqw, 10cqh), 46px);
 }
-[data-view=contact] :is(.contact-heading, .reply-content) { animation: enter .38s var(--ease); }
 /* Share the space between the heading and navigation across all four actions. */
 .contact {
   display: grid;
