@@ -31,8 +31,10 @@ function prepareProjects() {
   return showcase ??= mountProjects(content, saveData ? 0 : 2);
 }
 
-// Move the first layout and cover decodes out of the turn toward the desk.
-if (window.requestIdleCallback && !saveData) window.requestIdleCallback(prepareProjects);
+// Idle CPU time doesn't mean spare bandwidth on a phone.
+if (window.requestIdleCallback && !saveData && matchMedia('(hover: hover)').matches) {
+  window.requestIdleCallback(prepareProjects);
+}
 
 function show(view: View) {
   if (current === 'work') showcase?.leave();

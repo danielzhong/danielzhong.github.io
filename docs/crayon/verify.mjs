@@ -10,6 +10,32 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 // Visit each directed transition once, including all three return paths.
 const route = 'home about work contact home work about contact work home contact about home'.split(' ');
 
+// Hold the first response beyond the old five-second cutoff. Neither project
+// covers nor speculative transitions should compete with the initial loop.
+async function verifyColdStart() {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  });
+  const early = [];
+  await page.route('**/*.mp4', async route => {
+    await new Promise(resolve => setTimeout(resolve, 5500));
+    await route.continue();
+  }, { times: 1 });
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.includes('/projects/') || /home-(about|work|contact)/.test(path)) early.push(path);
+  });
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(5100);
+  assert.deepEqual(early, [], 'Other media loaded ahead of the portrait');
+  await page.waitForFunction(() => {
+    const film = document.querySelector('.scene.ready video.live');
+    return film?.loop && film.currentTime > .2 && !film.paused;
+  }, undefined, { timeout: 10000 });
+  console.log('Mobile cold start recovered after a delayed first response');
+  await page.close();
+}
+
 // An opaque rectangle can match the paper in one browser but not on another
 // display. Remove the page background and check the composited PNG's alpha.
 async function verifyInk(page, playing) {
@@ -89,16 +115,16 @@ async function verify(viewport, touch) {
   const initialSize = touch ? await portrait.boundingBox() : null;
 
   async function playing(name, loop) {
-    await page.waitForFunction(({ name, loop }) => {
+    await page.waitForFunction(({ name, loop, width }) => {
       const video = document.querySelector('.scene.ready video.live');
       const surface = document.querySelector('.scene canvas');
       if (!video || video.loop !== loop || video.paused || !video.muted || !video.playsInline) return false;
       const file = new URL(video.currentSrc).pathname.split('/').pop();
       const clip = file.replace(/(-[A-Za-z0-9_-]{8})?\.mp4$/, '');
-      return clip === name && video.currentTime > .1 && video.videoWidth === 800 &&
+      return clip === name && video.currentTime > .1 && video.videoWidth === width && surface.width === width &&
         surface?.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
         getComputedStyle(video).opacity === '0';
-    }, { name, loop }, { timeout: 15000 }).catch(error => {
+    }, { name, loop, width: touch ? 500 : 800 }, { timeout: 15000 }).catch(error => {
       throw new Error('Expected visible playback of ' + name + ' at ' + viewport.width + 'px', { cause: error });
     });
     const speed = await page.locator('.scene video.live').evaluate(video => video.playbackRate);
@@ -150,6 +176,7 @@ async function verify(viewport, touch) {
 }
 
 try {
+  await verifyColdStart();
   await verify({ width: 1440, height: 855 }, false);
   await verify({ width: 390, height: 844 }, true);
 } finally {

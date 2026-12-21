@@ -10,9 +10,13 @@ The portrait in `art/home.webp` sets the drawing style. The [key poses](./cels/d
 
 ## Playback
 
-The browser plays silent 800 × 848 H.264 clips in `loops/`. Each scene has a WebP poster. The four loops run for 6 seconds at home and 4.5 seconds in each topic. Turns take 44 frames to or from home and 76 frames between topics. Home and Contact exits include 12 extra frames so the player can match the current head tilt or envelope extension. Keep the timing of these poses in `draw/film.js` and `src/character.ts` in sync.
+The browser picks a set of silent H.264 clips when the page opens. Portraits up to 250 CSS pixels wide use the 500 × 530 clips in `mobile/`. Larger portraits use the 800 × 848 originals in `loops/`. Both sets play at 60 fps and share the same WebP posters. Rotating the device keeps the current decoder and canvas intact.
 
-On a device without hover, three paused videos prepare the possible turns from the current scene. The same slots are reused after each switch. On desktops and connections reporting 3G or slower, one spare slot prepares the desk entrance at home. Pointer entry or keyboard focus can change the queued transition. The first two project covers load during idle time. Data Saver skips these preloads. Other covers load as they approach the visible area of the project list.
+The home loop runs for 6 seconds and the other loops run for 4.5 seconds. Turns take 44 frames to or from home and 76 frames between topics. Home and Contact exits include 12 extra frames so the player can match the current head tilt or envelope extension. Keep the timing of these poses in `draw/film.js` and `src/character.ts` in sync.
+
+The active loop buffers before any speculative turns load. Touch devices can prepare three possible turns, and devices with hover or a slow connection prepare one at home. Pointer entry or keyboard focus can request a turn earlier. On phones the project covers wait until the gallery opens. Data Saver skips speculative downloads.
+
+The opening poster stays visible while the first video loads, even if the request takes more than five seconds. If autoplay is blocked, the next tap, click, or key press retries playback. Reduced motion keeps the still drawing.
 
 The videos decode offscreen. A single canvas shows the last complete drawing until the next frame is ready. Turns play at 1.2× and loops play at normal speed. When leaving About mid-wave, the hand finishes its current arc at 1.5× until it reaches the next upright pose. A quick second click updates the destination without clearing the visible frame. Reduced motion or blocked playback uses the matching still.
 
@@ -20,7 +24,7 @@ Both the canvas and the still use the same SVG filter to turn the paper in the s
 
 ## Playback check
 
-With Playwright and Chromium available, run `node docs/crayon/verify.mjs` against `npm run preview` on port 4173. Pass a URL as the first argument to check a different server or the deployed site. The script checks the tab title, plays every loop and transition with desktop clicks and mobile taps, checks playback speed and a consistent mobile portrait size, and scans the captured frames for a missing character. It accepts `PLAYWRIGHT_PATH` and `CHROMIUM_PATH` for external installations.
+With Playwright and Chromium available, run `node docs/crayon/verify.mjs` against `npm run preview` on port 4173. Pass a URL as the first argument to check a different server or the deployed site. The script delays the first mobile video to check startup recovery and request order. It also plays every loop and transition with desktop clicks and mobile taps, checks video resolution and playback speed, and scans the captured frames for a missing character. It accepts `PLAYWRIGHT_PATH` and `CHROMIUM_PATH` for external installations.
 
 ## Optional offline rendering
 
@@ -28,7 +32,8 @@ The clips are included. To regenerate them use Node 24, Playwright with Chromium
 
 ```sh
 node docs/crayon/draw/bake.mjs
+node docs/crayon/draw/mobile.mjs
 node docs/crayon/draw/tour.mjs
 ```
 
-Pass clip names such as `about work about-work` to `bake.mjs` for a partial render. If a scene's first pose changes, rebuild all incoming and outgoing clips as well. The renderer accepts `PLAYWRIGHT_PATH`, `CHROMIUM_PATH`, `FFMPEG` and `WORKERS` for external tooling. The tour uses `FFMPEG` and the rendered clips.
+Pass clip names such as `about work about-work` to `bake.mjs` for a partial render. If a scene's first pose changes, rebuild all incoming and outgoing clips as well. The renderer accepts `PLAYWRIGHT_PATH`, `CHROMIUM_PATH`, `FFMPEG` and `WORKERS` for external tooling. After any render, run `mobile.mjs` to regenerate the compact videos from the originals with FFmpeg. The tour uses `FFMPEG` and the rendered clips.

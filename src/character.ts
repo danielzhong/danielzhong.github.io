@@ -10,6 +10,7 @@ type Clip = {
   to: View;
   loop: boolean;
   state?: 'waiting' | 'starting';
+  primed?: boolean;
   cancelFrame?: () => void;
 };
 
@@ -44,6 +45,13 @@ function handUpright(time: number, previous = time) {
 export function animate(scene: HTMLElement) {
   const poster = scene.querySelector('img')!;
   const films = [...scene.querySelectorAll('video')];
+  const surface = scene.querySelector('canvas')!;
+  // Choose one resolution for the session so a rotation never clears the ink.
+  const compact = scene.clientWidth <= 250;
+  if (compact) {
+    surface.width = 500;
+    surface.height = 530;
+  }
   // A tap has no hover lead time. Reuse one paused slot per possible turn.
   const warmAll = matchMedia('(hover: none)').matches && !saveData &&
     (!connection?.effectiveType || connection.effectiveType === '4g');
@@ -52,7 +60,6 @@ export function animate(scene: HTMLElement) {
     scene.append(video);
     films.push(video);
   }
-  const surface = scene.querySelector('canvas')!;
   const ink = surface.getContext('2d', { alpha: false });
   const showSkills = mountLettering(scene);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -64,6 +71,7 @@ export function animate(scene: HTMLElement) {
   let timeout: number | undefined;
   let onscreen = true;
   let awake = false;
+  let blocked = false;
 
   function cancelPending() {
     clearTimeout(timeout);
@@ -89,7 +97,12 @@ export function animate(scene: HTMLElement) {
   }
 
   function primeTurns() {
-    if (saveData || reduced.matches || goal !== anchor || pending || !awake) return;
+    if (!live?.loop || live.primed || saveData || goal !== anchor || pending || !awake) return;
+    // A first frame is not a full buffer. Let the playing loop own the link
+    // until it can finish without competing with three speculative downloads.
+    const { buffered, duration } = live.video;
+    if (!buffered.length || buffered.end(0) < duration - .05) return;
+    live.primed = true;
     if (!warmAll) {
       if (anchor === 'home') prepare('home-work');
       return;
@@ -101,7 +114,9 @@ export function animate(scene: HTMLElement) {
   }
 
   function prepare(name: string, slot?: HTMLVideoElement): Clip {
-    const path = new URL(`../docs/crayon/loops/${name}.mp4`, import.meta.url).href;
+    const path = compact
+      ? new URL(`../docs/crayon/mobile/${name}.mp4`, import.meta.url).href
+      : new URL(`../docs/crayon/loops/${name}.mp4`, import.meta.url).href;
     const free = films.filter(film => film !== live?.video);
     const video = slot ?? free.find(film => film.src === path) ?? free[0];
     video.muted = true;
@@ -165,10 +180,10 @@ export function animate(scene: HTMLElement) {
         if (Math.abs(offset - clip.video.currentTime) > 2 / 60) clip.video.currentTime = offset;
       }
       present(clip);
-    } catch {
+    } catch (error) {
       if (awake && (pending === clip || live === clip)) {
+        blocked = error instanceof DOMException && error.name === 'NotAllowedError';
         still();
-        primeTurns();
       }
     }
   }
@@ -183,14 +198,21 @@ export function animate(scene: HTMLElement) {
       live?.video.pause();
     }
     clip.video.playbackRate = clip.loop ? 1 : 1.2;
-    timeout = window.setTimeout(still, 5000);
+    // A slow loop can start whenever it arrives. Only abandon a stale turn,
+    // showing the requested drawing while its loop loads.
+    if (!clip.loop) {
+      timeout = window.setTimeout(() => {
+        still();
+        advance();
+      }, 5000);
+    }
     void play(clip);
   }
 
   // Buffer the successor while a turn plays. Only the latest choice should
   // follow it, even if a second tap arrives before the first frame is ready.
   function advance() {
-    if (!awake || reduced.matches || !ink) return;
+    if (!awake || blocked || reduced.matches || !ink) return;
     if (live?.loop && anchor === goal) {
       if (pending) cancelPending();
       return;
@@ -227,6 +249,9 @@ export function animate(scene: HTMLElement) {
   }
 
   for (const video of films) {
+    video.addEventListener('progress', () => {
+      if (video === live?.video) primeTurns();
+    });
     video.addEventListener('ended', () => {
       if (video === live?.video) advance();
     });
@@ -234,6 +259,19 @@ export function animate(scene: HTMLElement) {
       if (video === live?.video && video.error) still();
     });
   }
+
+  function retryBlockedPlayback(event: Event) {
+    if (!blocked || !event.isTrusted) return;
+    // A topic's click will select the right clip. Elsewhere on iOS a tap
+    // may produce touchend without a click at all.
+    if (event.type === 'touchend' && event.target instanceof Element && event.target.closest('button')) return;
+    blocked = false;
+    refresh();
+  }
+  document.addEventListener('touchend', retryBlockedPlayback, { passive: true });
+  document.addEventListener('click', retryBlockedPlayback);
+  document.addEventListener('keydown', retryBlockedPlayback);
+
   poster.addEventListener('error', () => {
     const fallback = new URL(`../docs/crayon/art/${anchor}.webp`, import.meta.url).href;
     if (poster.src !== fallback) poster.src = fallback;

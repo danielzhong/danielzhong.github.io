@@ -17,6 +17,7 @@
 /* Keep the decoders in the viewport. Only the canvas presents a frame. */
 .scene video { position: absolute; inset: 0; width: 1px; height: 1px; opacity: 0 }
 
+.scene:not(.coding) .thought { display: none; }
 .thought {
   position:absolute;
   opacity:0;
