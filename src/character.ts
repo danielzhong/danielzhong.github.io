@@ -127,7 +127,7 @@ export function animate(scene: HTMLElement) {
     if (video.src !== path || video.error) video.src = path;
     // Seek during anticipation. Recheck on selection in case the pose changed.
     const offset = video.loop ? 0 : cue(anchor, live?.loop ? frameTime : 0);
-    if (video.currentTime !== offset) video.currentTime = offset;
+    if (Math.abs(video.currentTime - offset) > 1 / 120) video.currentTime = offset;
     return { name, video, to: goal, loop: video.loop };
   }
 
@@ -185,7 +185,7 @@ export function animate(scene: HTMLElement) {
   async function play(clip: Clip) {
     try {
       await clip.video.play();
-      if (clip === pending && live?.loop && !live.video.paused) {
+      if (!compact && clip === pending && live?.loop && !live.video.paused) {
         // The old loop kept moving during a cold load. Match its last pose
         // if it drifted by more than two frames while the turn buffered.
         live.cancelFrame?.();
@@ -216,23 +216,32 @@ export function animate(scene: HTMLElement) {
     }
   }
 
-  function start(clip: Clip) {
+  function start(clip: Clip, retry = false) {
     clearTimeout(timeout);
     clip.state = 'starting';
-    // If Safari deferred preloading, keep drawing the current loop until
-    // play() resolves, even when the character is waving.
-    if (hasFrame(clip.video)) {
+    // On phones keep the current loop moving until present() actually
+    // draws the next frame. Don't seek again after play() has started.
+    if (!compact && hasFrame(clip.video)) {
       live?.cancelFrame?.();
       live?.video.pause();
     }
-    clip.video.playbackRate = clip.loop ? 1 : 1.2;
-    // A slow loop can start whenever it arrives. Only abandon a stale turn,
-    // showing the requested drawing while its loop loads.
+    clip.video.playbackRate = clip.loop || retry ? 1 : 1.2;
     if (!clip.loop) {
+      const cached = clip.video.src.startsWith('blob:');
       timeout = window.setTimeout(() => {
+        if (pending !== clip) return;
+        if (cached && !retry) {
+          // A cached turn needs no network wait. Reset a stuck decoder once
+          // at normal speed without seeking. Ignore the old play() promise.
+          clip.cancelFrame?.();
+          pending = { ...clip, cancelFrame: undefined };
+          clip.video.load();
+          start(pending, true);
+          return;
+        }
         still();
         advance();
-      }, 5000);
+      }, cached ? (retry ? 500 : 350) : 5000);
     }
     void play(clip);
   }
@@ -293,6 +302,13 @@ export function animate(scene: HTMLElement) {
   }
 
   for (const video of films) {
+    // A ready frame can arrive before play() settles. Don't wait for its
+    // promise if the decoder is already playing the selected mobile clip.
+    video.addEventListener('playing', () => {
+      if (compact && pending?.video === video && pending.state === 'starting' && hasFrame(video)) {
+        present(pending);
+      }
+    });
     video.addEventListener('progress', () => {
       if (video === live?.video) primeFilms();
     });

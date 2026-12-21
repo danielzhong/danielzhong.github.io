@@ -96,6 +96,39 @@ async function verifyProjectPriority() {
   await page.close();
 }
 
+// A cached video can still stall at play(). Reproduce both a one-off
+// failure and a stuck transition while the typing loop remains playable.
+async function verifyStalledTurn(stalls) {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+  });
+  await page.addInitScript(limit => {
+    const play = HTMLMediaElement.prototype.play;
+    window.attempts = 0;
+    HTMLMediaElement.prototype.play = function () {
+      if (this.dataset.clip === 'home-work' && ++window.attempts <= limit) {
+        return new Promise(() => {});
+      }
+      return play.call(this);
+    };
+  }, stalls);
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => performance.getEntriesByType('resource')
+    .filter(entry => entry.name.startsWith('http') && entry.name.endsWith('.mp4')).length >= 16);
+  await page.route(/^https?:.*\.mp4$/, request => request.abort());
+  await page.locator('[data-topic=work]').tap();
+  if (stalls === 1) {
+    await page.locator('.scene.ready video.live[data-clip="home-work"]').waitFor({ timeout: 1500 });
+  }
+  await page.waitForFunction(() => {
+    const video = document.querySelector('.scene.coding.ready video.live');
+    return video?.dataset.clip === 'work' && video.currentTime > .1 && !video.paused;
+  }, undefined, { timeout: 2200 });
+  assert.equal(await page.evaluate(() => window.attempts), 2);
+  console.log('Mobile reached the typing loop after ' + stalls + ' stalled play attempt(s)');
+  await page.close();
+}
+
 // A WebKit decoder can advance currentTime without notifying an invisible
 // video's frame callbacks. Check canvas draws, not just the media clock.
 async function verifyFrameFallback() {
@@ -285,6 +318,8 @@ try {
   await verifyColdStart();
   await verifyFirstTap();
   await verifyProjectPriority();
+  await verifyStalledTurn(1);
+  await verifyStalledTurn(2);
   await verifyFrameFallback();
   await verify({ width: 1440, height: 855 }, false);
   await verify({ width: 390, height: 844 }, true);

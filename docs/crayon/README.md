@@ -22,7 +22,9 @@ The opening poster stays visible while the first video loads, even if the reques
 
 On phones, opening Projects requests the portrait clips and the first project thumbnail together. The rest of the visible covers wait for those downloads and the first image decode, up to 2.5 seconds. Scrolling or filtering ends the wait immediately. The optional `mobileCover` field only affects the list. Project details use the full image.
 
-The videos decode offscreen. A single canvas shows the last complete drawing until the next frame is ready. Turns play at 1.2× and loops play at normal speed. When leaving About mid-wave, the hand finishes its current arc at normal speed on compact screens or 1.5× on larger screens until it reaches the next upright pose. A quick second click updates the destination without clearing the visible frame. Reduced motion or blocked playback uses the matching still.
+The videos decode offscreen. A single canvas shows the last complete drawing until the next frame is ready. Turns normally play at 1.2× and loops play at normal speed. When leaving About mid-wave, the hand finishes its current arc at normal speed on compact screens or 1.5× on larger screens until it reaches the next upright pose. A quick second click updates the destination without clearing the visible frame. Reduced motion or blocked playback uses the matching still.
+
+On compact screens the old loop stays active until the first frame of the next clip is drawn. If a cached turn produces no frame within 350 ms, the player reloads it from memory once at normal speed without seeking. After another 500 ms without a frame it skips the turn and starts the destination loop. These deadlines apply only to playback of already downloaded turns.
 
 Both the canvas and the still use the same SVG filter to turn the paper in the source into transparency. On touch screens, the bubble keeps its drawn outlines without the large displacement filter or full-screen grain overlay. If WebKit stops delivering video frame callbacks for 90 ms, the player switches to the display clock and skips duplicate source frames.
 
