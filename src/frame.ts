@@ -22,7 +22,7 @@ export function frameTransition(studio: HTMLElement) {
         return layer.animate([
           { transformOrigin: '0 0', transform: `translate(${x}px,${y}px) scale(${sx},${sy})` },
           { transformOrigin: '0 0', transform: 'none' },
-        ], { duration: 480, easing: 'cubic-bezier(.25,.7,.22,1)' });
+        ], { duration: 380, easing: 'cubic-bezier(.25,.7,.22,1)' });
       });
     };
   };

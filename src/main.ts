@@ -12,7 +12,6 @@ const title = document.querySelector<HTMLElement>('#topic-title')!;
 const choices = document.querySelectorAll<HTMLButtonElement>('[data-topic]');
 const dismiss = document.querySelector<HTMLButtonElement>('#dismiss')!;
 const scene = document.querySelector<HTMLElement>('.scene')!;
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const headings = {
   about: 'About me',
   contact: 'Contact & Resume',
@@ -36,8 +35,9 @@ function prepareProjects() {
 if (window.requestIdleCallback && !saveData) window.requestIdleCallback(prepareProjects);
 
 function show(view: View) {
-  const previous = current;
-  if (previous === 'work') showcase?.pause();
+  if (current === 'work') showcase?.leave();
+  // Start decoding before laying out the reply, including the project grid.
+  cast.pose(view);
   const settle = transition(view);
   current = view;
   studio.dataset.view = view;
@@ -50,15 +50,7 @@ function show(view: View) {
   for (const panel of content.querySelectorAll<HTMLElement>('.response')) {
     panel.hidden = panel.id !== view;
   }
-  if (view === 'work') prepareProjects().skills.reset();
-  if (previous === 'home' && view === 'work' && !reducedMotion.matches) {
-    // Keep idle playing until the first grid paint has finished.
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (current === view) cast.pose(view);
-    }));
-  } else {
-    cast.pose(view);
-  }
+  if (view === 'work') prepareProjects();
   settle?.();
   if (view === 'home') {
     returnFocus?.focus({ preventScroll: true });
@@ -66,8 +58,7 @@ function show(view: View) {
   }
   title.textContent = headings[view];
   content.scrollTop = 0;
-  if (view === 'work' && returnFocus?.matches(':focus-visible')) showcase?.skills.focus();
-  else title.focus({ preventScroll: true });
+  title.focus({ preventScroll: true });
 }
 
 for (const button of [...choices, dismiss]) {
@@ -82,6 +73,7 @@ for (const button of [...choices, dismiss]) {
 }
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || event.defaultPrevented || document.fullscreenElement) return;
+  if (current === 'work' && showcase?.escape()) return;
   if (current !== 'home') show('home');
 });
 

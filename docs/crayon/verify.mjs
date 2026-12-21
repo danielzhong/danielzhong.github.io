@@ -85,6 +85,8 @@ async function verify(viewport, touch) {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   assert.equal(await page.title(), 'Daniel Zhong');
+  const portrait = page.locator('.scene');
+  const initialSize = touch ? await portrait.boundingBox() : null;
 
   async function playing(name, loop) {
     await page.waitForFunction(({ name, loop }) => {
@@ -99,6 +101,13 @@ async function verify(viewport, touch) {
     }, { name, loop }, { timeout: 15000 }).catch(error => {
       throw new Error('Expected visible playback of ' + name + ' at ' + viewport.width + 'px', { cause: error });
     });
+    const speed = await page.locator('.scene video.live').evaluate(video => video.playbackRate);
+    assert.ok(loop ? speed === 1 : speed > 1, 'Unexpected playback speed for ' + name);
+    if (initialSize) {
+      const size = await portrait.boundingBox();
+      assert.ok(size && Math.abs(size.width - initialSize.width) < 1 &&
+        Math.abs(size.height - initialSize.height) < 1, 'Mobile portrait resized during ' + name);
+    }
   }
 
   await playing('home', true);

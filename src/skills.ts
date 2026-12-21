@@ -1,79 +1,71 @@
-import { projects } from './data/projects';
 import './skills.css';
 
-// The skill index is the first item in the same scroll area as the gallery.
-export function mountSkills(scroller: HTMLElement, cards: HTMLElement[]) {
-  const studio = scroller.closest<HTMLElement>('.studio')!;
-  const sheet = scroller.querySelector<HTMLElement>('#work .skill-sheet')!;
-  const thought = studio.querySelector<HTMLElement>('.thought');
-  const prefix = studio.querySelector<HTMLElement>('.skill-prefix')!;
-  const selected = studio.querySelector<HTMLElement>('.applied-skill')!;
-  const count = studio.querySelector<HTMLElement>('#project-count')!;
-  const clear = studio.querySelector<HTMLButtonElement>('.clear-skill')!;
-  const available = new Set(projects.flatMap(project => project.stack));
+const shortcuts = ['C++', 'WebGPU', 'Vulkan', 'CUDA'];
+const groups = {
+  Graphics: ['WebGPU', 'Vulkan', 'OpenGL', 'CUDA', 'GLSL', 'HLSL'],
+  Languages: ['C++', 'C#', 'TypeScript', 'Python'],
+  'Engines & tools': ['Unity', 'Unreal Engine', 'Houdini', 'Maya', 'Qt', 'RenderDoc', 'Nsight'],
+};
+
+export function mountSkills(onChange: (skill: string) => void) {
+  const filters = document.querySelector<HTMLElement>('.filters')!;
+  const panel = document.querySelector<HTMLElement>('#skill-sheet')!;
+  const more = document.querySelector<HTMLButtonElement>('#more-skills')!;
+  const label = more.querySelector<HTMLElement>('.selected-skill')!;
+  const compactLabel = document.querySelector<HTMLElement>('#projects-title small')!;
   const buttons: HTMLButtonElement[] = [];
-  let active: HTMLButtonElement | undefined;
+  let active = '';
 
-  function filter(button?: HTMLButtonElement) {
-    active?.setAttribute('aria-pressed', 'false');
-    active = button;
-    active?.setAttribute('aria-pressed', 'true');
-    const name = active?.value;
-    let total = 0;
-    cards.forEach((card, index) => {
-      card.hidden = !!name && !projects[index].stack.includes(name);
-      if (card.hidden) card.querySelector('video')?.pause();
-      else total++;
+  function expand(open: boolean) {
+    panel.hidden = !open;
+    more.setAttribute('aria-expanded', String(open));
+    if (open) panel.closest('.reply-content')!.scrollTop = 0;
+  }
+
+  function select(skill: string) {
+    active = skill;
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.value === active));
+    }
+    const extra = shortcuts.includes(active) ? '' : active;
+    label.textContent = compactLabel.textContent = extra;
+    more.classList.toggle('selected', Boolean(extra));
+    expand(false);
+    onChange(active);
+  }
+
+  function filterButton(skill: string) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.value = skill;
+    button.textContent = skill || 'All';
+    button.setAttribute('aria-controls', 'project-list');
+    button.addEventListener('click', () => {
+      if (panel.contains(button)) more.focus({ preventScroll: true });
+      select(active === skill ? '' : skill);
     });
-    prefix.hidden = !!name;
-    selected.hidden = !name;
-    selected.textContent = name ? name + '\u00a0' : '';
-    count.textContent = String(total);
-    clear.hidden = !name;
-    if (thought) {
-      if (name) thought.dataset.skill = name;
-      else delete thought.dataset.skill;
-    }
-    scroller.scrollTop = 0;
+    buttons.push(button);
+    return button;
   }
 
-  // Tools without a matching project are still skills, but have no action.
-  for (const row of sheet.querySelectorAll('dd')) {
-    const names = row.textContent.split(',').map(name => name.trim());
-    row.replaceChildren();
-    for (const name of names) {
-      if (!available.has(name)) {
-        const text = document.createElement('span');
-        text.textContent = name;
-        row.append(text);
-        continue;
-      }
-      const item = document.createElement('button');
-      item.type = 'button';
-      item.textContent = item.value = name;
-      item.title = 'Filter projects by ' + name;
-      item.setAttribute('aria-pressed', 'false');
-      item.setAttribute('aria-controls', 'project-list');
-      item.addEventListener('click', event => {
-        filter(active === item ? undefined : item);
-        // Keep keyboard focus visible. On touch, make room for the result
-        // if there's less than a cover's worth of space below the list.
-        if (active && event.detail && scroller.clientHeight - sheet.offsetHeight < 220) {
-          scroller.scrollTop = sheet.offsetHeight;
-        }
-      });
-      row.append(item);
-      buttons.push(item);
-    }
+  filters.prepend(...['', ...shortcuts].map(filterButton));
+  for (const [name, skills] of Object.entries(groups)) {
+    const category = document.createElement('dt');
+    category.textContent = name;
+    const options = document.createElement('dd');
+    options.append(...skills.map(filterButton));
+    panel.append(category, options);
   }
-  clear.addEventListener('click', () => {
-    const last = active;
-    filter();
-    last?.focus({ preventScroll: true });
-  });
 
+  more.addEventListener('click', () => expand(panel.hidden));
+  select('');
   return {
-    reset() { if (active) filter(); },
-    focus() { buttons[0]?.focus({ preventScroll: true }); },
+    reset() { select(''); },
+    collapse() {
+      if (panel.hidden) return false;
+      expand(false);
+      more.focus({ preventScroll: true });
+      return true;
+    },
   };
 }

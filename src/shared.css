@@ -1,74 +1,45 @@
-@import '@fontsource-variable/cormorant-garamond';
-@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
-@import '@fontsource-variable/dm-sans';
-@import './folio.css';
-
-[data-pencil]::before {
+/* The ink outline, portrait and navigation stay mounted across replies. */
+.studio::before {
   position: absolute;
   content: '';
   inset: 0;
   background: url('./grain.svg');
-  opacity: .24;
-  mix-blend-mode: multiply;
+  opacity: .075;
   z-index: 2;
   pointer-events: none;
 }
-[data-pencil] :is(h2,h3,h4) { font-family: var(--display); font-weight: 560; }
-[data-pencil]:not([data-view=home]) h2 { font-size: 28px; }
-[data-pencil] .stack { color: var(--muted); }
-[data-pencil] :is(.playback-error, .playback-error a) { color: white; }
-[data-pencil] :is(.media-viewport,.about img) { border-radius: 2px; }
-[data-pencil] :is(.start-video svg, .primary svg, .primary) { color: var(--paper); }
-[data-pencil] :is(.action, .icon-button, .gallery-controls button, .choices button) {
-  border-color: var(--line);
-  border-radius: 3px;
-}
-[data-pencil] .primary {
-  color: var(--paper); background: var(--ink);
-}
-[data-pencil] :is(.contacts a,.project-links a):hover { color: var(--ink); text-decoration: underline; }
-[data-pencil] :focus-visible { outline-color: var(--ink); }
-
-/* The ink outline, contents and prompts stay mounted across every reply. */
-.balloon { display: none; }
-.studio[data-pencil] {
-  --hand: 'Caveat Variable', cursive;
-  color: var(--ink);
+.studio {
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   background: var(--paper);
-  --ui: 'DM Sans Variable', system-ui, sans-serif;
-  --display: 'Cormorant Garamond Variable', 'Iowan Old Style', Georgia, serif;
-  --ink: #282623;
-  --muted: #514f49;
-  --accent: var(--ink);
-  --line: color-mix(in srgb, var(--ink) 19%, transparent);
-  --edge: color-mix(in srgb, var(--ink) 45%, transparent);
-  --wash: color-mix(in srgb, var(--ink) 6%, transparent);
   --frame: clamp(414px, min(35vw, 56dvh), 520px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   align-items: center;
   column-gap: min(4vw, 66px);
-  padding: max(4dvh, env(safe-area-inset-top)) max(5vw, 50% - 720px) max(4dvh, env(safe-area-inset-bottom));
+  padding: max(4dvh, env(safe-area-inset-top)) max(6vw, 50% - 690px) max(4dvh, env(safe-area-inset-bottom));
   font: 400 16px/1.5 var(--ui);
   letter-spacing: -.008em;
 }
-.studio[data-pencil][data-view=work] {
-  grid-template-columns: minmax(0, 1.37fr) minmax(0, 1fr);
+.studio[data-view=work] {
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
   --frame: min(92dvh, 944px);
 }
-[data-pencil] ::selection { background: var(--ink); color: var(--paper); }
-.studio[data-pencil] .scene {
+.scene {
   grid-area: 1/2;
   justify-self: center;
-  width: min(100%, 81dvh);
+  width: min(88%, 55dvh);
   height: auto;
   min-width: 0;
 }
-.studio[data-pencil] .chat {
-  --pad: clamp(22px, 3.1vw, 50px);
+.chat {
+  display: flex;
+  flex-direction: column;
   position: relative;
-  inset: auto;
   grid-area: 1/1;
   justify-self: end;
   width: 100%;
@@ -77,15 +48,11 @@
   max-height: 100%;
   min-width: 0;
   padding-block: clamp(12px, 2dvh, 24px);
-  border: 0;
-  background: none;
   overflow: visible;
   container-type: size;
-  transform: none;
-  transition: none;
   z-index: 1;
 }
-[data-pencil] .balloon {
+.balloon {
   display: block;
   position: absolute;
   inset: 0;
@@ -100,21 +67,23 @@
 .balloon .to-top { display: none; }
 .balloon .outline { stroke-width: 1.45; stroke-opacity: .91; }
 .balloon .trace { stroke-width: .85; opacity: .55; }
-.studio[data-pencil] .welcome {
+.studio:not([data-view=home]) .welcome { display: none; }
+.welcome {
+  animation: enter .5s var(--ease);
   flex: 1;
   align-content: center;
   min-height: 0;
   padding: 0;
   text-align: center;
 }
-[data-pencil] .welcome h1 {
+.welcome h1 {
   display: block;
   font: 470 15.5cqw/1 var(--display);
   letter-spacing: -.047em;
   margin: 0;
   white-space: nowrap;
 }
-[data-pencil] .welcome em { position: relative; }
+.welcome em { position: relative; }
 .signature {
   position: absolute;
   left: -4%;
@@ -129,7 +98,7 @@
   animation: scribble .85s .18s var(--ease) both;
 }
 @keyframes scribble { from {stroke-dashoffset:1} to {stroke-dashoffset:0} }
-[data-pencil] .welcome p.role {
+.welcome p.role {
   display: block;
   color: var(--muted);
   font: 470 clamp(11px, 2.17cqw, 15px)/1.5 var(--ui);
@@ -139,7 +108,7 @@
 }
 
 /* A single strip of sketches, independent of the scrolling page above. */
-.studio[data-pencil] .choices {
+.choices {
   display: grid;
   grid-template-columns: .77fr 1.14fr 1.3fr;
   position: relative;
@@ -149,7 +118,7 @@
   padding: clamp(9px, 2.25cqw, 18px) 0 clamp(7px, 1.8cqw, 14px);
   border: none;
 }
-[data-pencil] .choices::before {
+.choices::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
@@ -158,7 +127,10 @@
   opacity: .55;
   clip-path: polygon(0 40%, 25% 13%, 54% 32%, 79% 15%, 100% 52%, 78% 63%, 50% 88%, 11% 66%, 0 87%);
 }
-.studio[data-pencil] .choices button {
+.choices button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   min-width: 0;
   min-height: 44px;
   flex-direction: column;
@@ -172,7 +144,7 @@
   letter-spacing: -.024em;
   text-wrap: balance;
 }
-[data-pencil] .choices button::before {
+.choices button::before {
   content: '';
   width: clamp(32px, 8.6cqw, 58px);
   aspect-ratio: 1;
@@ -184,13 +156,13 @@
   transform-origin: 50% 85%;
   transition: transform .32s var(--ease);
 }
-[data-pencil] .choices [data-topic=work]::before { --icon-x: 50%; }
-[data-pencil] .choices [data-topic=contact]::before { --icon-x: 100%; }
-[data-pencil] .choices button:is(:hover,:focus-visible)::before { transform: translateY(-3px) rotate(-4deg); }
-[data-pencil] .choices [data-topic=about]:is(:hover,:focus-visible)::before { animation: hello-mark .58s ease-in-out; }
+.choices [data-topic=work]::before { --icon-x: 50%; }
+.choices [data-topic=contact]::before { --icon-x: 100%; }
+.choices button:is(:hover,:focus-visible)::before { transform: translateY(-3px) rotate(-4deg); }
+.choices [data-topic=about]:is(:hover,:focus-visible)::before { animation: hello-mark .58s ease-in-out; }
 @keyframes hello-mark { 28% { transform: rotate(-14deg) } 62% { transform: rotate(8deg) } }
-[data-pencil] .choices span { position: relative; }
-[data-pencil] .choices span::after {
+.choices span { position: relative; }
+.choices span::after {
   position: absolute;
   content: '';
   width: 104%;
@@ -203,123 +175,130 @@
   transform: scaleX(0);
   transition: transform .32s var(--ease);
 }
-[data-pencil] .choices button:is(:hover, :focus-visible, [aria-expanded=true]) span::after { transform: scaleX(1); }
-[data-pencil] .choices button[aria-expanded=true] span::after { filter: url(#pencil-stroke); }
-[data-pencil] .choices button[aria-expanded=true] span { font-weight: 650; }
-.studio[data-pencil] :is(.icon-button, .gallery-controls button) {
-  color: var(--ink);
-  border: 0;
-  background: transparent;
-  border-radius: 50%;
-}
-.studio[data-pencil] :is(.icon-button, .gallery-controls button):is(:hover, :focus-visible) { background: var(--wash); }
-[data-pencil] :is(.contacts a, .project-links a):is(:hover, :focus-visible) {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
+.choices button:is(:hover, :focus-visible, [aria-expanded=true]) span::after { transform: scaleX(1); }
+.choices button[aria-expanded=true] span::after { filter: url(#pencil-stroke); }
+.choices button[aria-expanded=true] span { font-weight: 650; }
 
-/* Each reply has one printed heading. The topic label remains the region name. */
-.studio[data-pencil] #reply {
-  position: relative;
+/* Keep the close control outside the scrollport, including on narrow screens. */
+#reply {
+  --inset: clamp(21px, 6.7cqw, 56px);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.reply-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+  align-items: center;
+  column-gap: clamp(14px, 3.5cqw, 32px);
+  padding: clamp(3px, 1.3cqw, 12px) var(--inset) 0;
+  flex: none;
+}
+#dismiss { grid-column: -2; grid-row: 1; justify-self: end; margin-right: -8px; }
+#dismiss svg { width: 22px; height: 22px; stroke-width: 1.55; filter: url(#pencil-stroke); }
+.reply-content {
   min-height: 0;
   flex: 1;
-}
-.studio[data-pencil] .reply-header {
-  position: absolute;
-  right: 4%;
-  top: 1%;
-  border: 0;
-  padding: 0;
-  z-index: 2;
-}
-[data-pencil] #topic-title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-[data-pencil] #dismiss svg { width: 23px; height: 23px; stroke-width: 1.55; filter: url(#pencil-stroke); }
-[data-pencil] .reply-content {
-  margin-inline: 3%;
-  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0 3.6cqw 6px;
+  padding-inline: calc(var(--inset) - 3.6cqw);
+  scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
-[data-pencil] :is(.about,.contact) {
+.reply-content:focus-visible { outline-offset: -2px; }
+.about, .contact {
   min-height: 100%;
   align-content: center;
-  padding: 16px max(3cqw, 12px) 24px;
-  animation: enter .48s var(--ease);
+  padding: 8px 0 26px;
+  animation: enter .38s var(--ease);
 }
-.studio[data-pencil] .about {
+.about {
   display: grid;
-  grid-template-columns: 27% 1fr;
+  grid-template-columns: 26% minmax(0, 1fr);
   align-items: center;
   gap: 4.4cqw;
 }
-[data-pencil] .about img {
+.about img {
   width: 100%;
+  height: auto;
   border-radius: 1px;
   transform: rotate(-2.5deg);
   outline: 1px solid var(--edge);
   outline-offset: 4px;
 }
-[data-pencil] :is(.about, .contact) h3 {
+:is(.about, .contact) h3 {
   font: 550 clamp(28px, 6.55cqw, 46px)/1.05 var(--display);
   letter-spacing: -.039em;
   text-align: left;
 }
-[data-pencil] .about h3 { font-weight: 620; }
-[data-pencil] .about p {
+.about h3 { font-weight: 620; }
+.about p {
   font: 400 clamp(14px, 2.68cqw, 17px)/1.52 var(--ui);
   margin-top: .92em;
   color: var(--muted);
   text-wrap: balance;
 }
-[data-pencil] .contact { padding-inline: 6cqw; }
-[data-pencil] .contact h3 { margin-bottom: 3cqw; }
-[data-pencil] .contacts a { min-height: clamp(44px, 8.2cqw, 56px); gap: 16px; }
-[data-pencil] .contacts svg:first-child { stroke-width: 1.5; }
-[data-pencil] .contacts svg:last-child { transition: transform .25s var(--ease); }
-[data-pencil] .contacts a:hover svg:last-child { transform: translate(2px,-2px); }
+.contact { padding-inline: 2cqw; }
+.contact h3 { margin-bottom: 3cqw; }
+.contacts a {
+  display: flex;
+  align-items: center;
+  min-height: clamp(44px, 8.2cqw, 56px);
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.contacts a + a { border-top: 1px solid var(--line); }
+.contacts a:is(:hover, :focus-visible), .project-links a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.contacts svg:first-child { stroke-width: 1.5; }
+.contacts svg:last-child { margin-left: auto; width: 16px; color: var(--muted); transition: transform .25s var(--ease); }
+.contacts a:hover svg:last-child { transform: translate(2px,-2px); }
 
 @container (width < 490px) {
-  [data-pencil] .welcome p.role { letter-spacing: .12em; font-size: clamp(10px, 3cqw, 12px); }
-  .studio[data-pencil] .choices { margin-inline: 3.5cqw; padding-block: 7px 4px; }
-  .studio[data-pencil] .choices button { font-size: clamp(14px, 4.5cqw, 19px); }
-  .studio[data-pencil] .about {
+  .welcome p.role { letter-spacing: .12em; font-size: clamp(10px, 3cqw, 12px); }
+  .choices { margin-inline: 3.5cqw; padding-block: 7px 4px; }
+  .choices button { font-size: clamp(14px, 4.5cqw, 19px); }
+  .about {
     grid-template-columns: min(22%, 78px) 1fr;
     gap: 14px 5.5cqw;
     align-items: center;
-    padding: 27px 4cqw 16px;
+    padding: 8px 1cqw 22px;
   }
-  [data-pencil] .about > div { display: contents; }
-  [data-pencil] .about p { grid-column: 1 / -1; margin: 0; font-size: 14px; }
-  [data-pencil] .about h3 { font-size: 7.1cqw; }
-  [data-pencil] .contact { padding: 11px 4cqw; }
-  [data-pencil] .contacts a { font-size: clamp(12px, 3.75cqw, 15px); gap: 9px; }
+  .about > div { display: contents; }
+  .about p { grid-column: 1 / -1; margin: 0; font-size: 14px; }
+  .about h3 { font-size: 7.1cqw; }
+  .contact { padding: 0 0 14px; }
+  .contacts a { font-size: clamp(12px, 3.75cqw, 15px); gap: 9px; }
 }
 @container (width >= 490px) and (height < 470px) {
-  [data-pencil] .contacts a { min-height: clamp(44px, 11cqh, 50px); }
-  [data-pencil] #preview { min-height: 54px; }
-  [data-pencil] .contact { padding-block: 6px; }
-  [data-pencil] .contact h3 { margin-bottom: 2cqh; font-size: min(6.5cqw, 9cqh); }
-  .studio[data-pencil] .choices { padding-block: 2cqh; }
-  [data-pencil] .choices button::before { width: min(8cqw, 10cqh); }
+  .contacts a { min-height: clamp(44px, 11cqh, 50px); }
+  #preview { min-height: 54px; }
+  .contact { padding-block: 2px 8px; }
+  .contact h3 { margin-bottom: 2cqh; font-size: min(6.5cqw, 9cqh); }
+  .choices { padding-block: 2cqh; }
+  .choices button::before { width: min(8cqw, 10cqh); }
 }
-@media (max-aspect-ratio:1/1), (max-width:760px) and (min-height:540px) {
-  .studio[data-pencil] {
-    --frame: clamp(346px, 42dvh, 490px);
-    --portrait: 41dvh;
+@media (max-aspect-ratio:1/1), (max-width:760px) and (height > 540px) {
+  .studio {
+    --frame: clamp(364px, 48dvh, 490px);
     grid-template-columns: minmax(0,1fr);
     grid-template-rows: minmax(0,auto) minmax(0,auto);
     align-content: center;
-    row-gap: 5dvh;
+    row-gap: 4.5dvh;
     padding: max(2dvh,env(safe-area-inset-top)) 3vw max(2dvh,env(safe-area-inset-bottom));
   }
-  .studio[data-pencil][data-view=work] { --frame: 61dvh; --portrait: 28dvh; grid-template-columns: minmax(0,1fr); }
-  .studio[data-pencil] .scene { grid-area: 1/1; width: min(94%, var(--portrait), 540px); }
-  .studio[data-pencil] .chat {
+  .studio[data-view=work] {
+    --frame: 67dvh;
+    grid-template-columns: minmax(0,1fr);
+    /* Leave room for the taller bubble's tip below the laptop. */
+    row-gap: 6dvh;
+  }
+  .scene { grid-area: 1/1; width: min(58vw, 20dvh, 360px); }
+  .chat {
     grid-area: 2/1;
     width: min(100%, 62dvh, 690px);
     justify-self: center;
@@ -329,20 +308,38 @@
   .balloon .to-top { display: block; }
 }
 @media (max-height:735px) and (orientation:portrait) {
-  .studio[data-pencil] { --frame: min(57dvh, 364px); --portrait: 31dvh; }
-  .studio[data-pencil] .chat { padding-block: 7px; }
-  .studio[data-pencil] .choices button { gap: 0; }
-  .studio[data-pencil] .contact { padding-block: 5px; }
-  [data-pencil] .contact h3 { margin-bottom: 4px; }
+  .studio { --frame: min(57dvh, 364px); }
+  .studio:is([data-view=about], [data-view=contact]) { --frame: min(67dvh, 390px); }
+  .chat { padding-block: 7px; }
+  .choices button { gap: 0; }
+  .contact { padding-block: 0 6px; }
+  .contact h3 { margin-bottom: 4px; }
+}
+@media (max-height:400px) and (orientation:landscape) {
+  /* Use the space beside Close so the résumé remains visible on short phones. */
+  [data-view=contact] #topic-title {
+    position: static;
+    grid-area: 1 / 1 / 2 / 3;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    font-size: clamp(21px, 6.5cqw, 30px);
+  }
+  #contact { padding-block: 0; }
+  #contact h3 { display: none; }
+  .contacts a { min-height: 44px; }
 }
 @media (max-height:540px) {
-  .studio[data-pencil] .choices { padding-block: 4px; }
-  .studio[data-pencil] .choices button::before { display: none; }
-  .studio[data-pencil] .chat { padding-block: 8px; }
+  .choices { padding-block: 4px; }
+  .choices button::before { display: none; }
+  .chat { padding-block: 8px; }
 }
 @media (max-height:540px) and (orientation:landscape) {
-  .studio[data-pencil] { padding: 3dvh 3vw; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); }
-  .studio[data-pencil] .chat { --pad:13px; }
-  .studio[data-pencil] .contact { padding-block: 8px; }
-  .studio[data-pencil] .contact h3 { margin-bottom: 4px; }
+  .studio {
+    padding: 3dvh 4vw;
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  }
+  .scene { width: min(82%, 63dvh); }
+  .contact { padding-block: 8px; }
+  .contact h3 { margin-bottom: 4px; }
 }

@@ -1,30 +1,53 @@
-# Daniel Zhong — Interactive Graphics Portfolio
+# Daniel Zhong · Graphics Software Engineer
 
-A single-screen portfolio built with Vite and TypeScript. Daniel’s hand-drawn character waves for About, types for Skills & Projects and offers an envelope for Contact & Resume. Projects scroll inside the reply while the prompts stay in view.
+[Portfolio](https://danielzhong.github.io/) · [Projects](https://danielzhong.github.io/?topic=work) · [Résumé](https://danielzhong.github.io/assets/resume.pdf) · [LinkedIn](https://www.linkedin.com/in/danielzhong-/) · [Email](mailto:danielzhong2000@gmail.com)
 
-[Home](docs/previews/chat-home.jpg) · [Skills & Projects on desktop](docs/previews/skills-desktop.jpg) · [Mobile](docs/previews/skills-mobile.jpg) · [C++ projects](docs/previews/skills-cpp.jpg)
+I'm Daniel, a graphics software engineer focused on real-time rendering, GPU programming, and performance optimization. I studied Computer Graphics and Game Technology at the University of Pennsylvania.
 
-## Local development
+This is my personal portfolio. I build renderers, simulations, and games, and I enjoy figuring out where a frame spends its time. The projects below explore how to draw more detail, simulate motion, and improve image quality within a frame budget.
+
+## Selected work
+
+| Project | What I built | Skills |
+| --- | --- | --- |
+| [GPU Path Tracer](https://github.com/danielzhong/CUDA-GPU-Accelerated-Path-Tracer) | A path tracer with BSDF sampling, stream compaction, depth of field, and an à-trous denoiser. | CUDA, C++, GLSL |
+| [Grass Simulation](https://github.com/danielzhong/Vulkan-Grass-Rendering) | A GPU simulation and renderer for fields of moving grass. | Vulkan, C++ |
+| [Anime4K](https://github.com/danielzhong/Anime4K-WebGPU) | A browser experiment in real-time upscaling for animation. | WebGPU, TypeScript |
+| [Physically Based Rendering](https://github.com/danielzhong/OpenGL-PBR-Rendering) | A real-time renderer with Cook–Torrance shading, screen-space reflections, and subsurface scattering. | OpenGL, C++ |
+| [Ragdoll Rampage](https://github.com/danielzhong/RagdollRampage_UE) | A multiplayer game exploring physics-driven character movement in Unity and Unreal Engine. | Game physics, multiplayer |
+
+[Browse all 17 projects](https://danielzhong.github.io/?topic=work) for demos, images, and more of my work, including Gaussian splatting and a WebGPU Forward+ renderer in progress. Select a skill above the gallery to find examples that use it.
+
+## How I work
+
+- **Rendering and optimization.** I write GPU workloads and shaders in CUDA, GLSL, and HLSL. I use RenderDoc and NVIDIA Nsight to inspect frames, debug rendering, and investigate performance.
+- **Games and tools.** I use C++ and C# for engine and gameplay work, TypeScript for web graphics, and Python for artist tools in Maya and Houdini.
+
+## About the website
+
+The site is a single page built with TypeScript and Vite. A hand-drawn character waves, sits down to code, or offers an envelope as you switch topics. Each scene has a still illustration for reduced motion or unavailable video playback. The gallery and résumé work without WebGL.
+
+- [Profile and contact](index.html) contains the introduction and links. The résumé uses a [PDF](public/assets/resume.pdf) for downloads and a [PNG](public/assets/resume.png) for the preview. Update both together.
+- [Project data](src/data/projects.ts) supplies the titles, skills, descriptions, and media. Each filter in [skills.ts](src/skills.ts) matches a project's `stack` entry exactly.
+- [Gallery](src/showcase.ts) handles selection and back navigation. [Project details](src/projectDetail.ts) creates the image viewer and video player when a project opens. Local video demos use matching `.mp4`, `.webm`, and `.webp` files in `public/assets/game_project/`.
+- [Animation notes](docs/crayon/README.md) cover the source drawings, playback, and transition checks. The rendered clips and fonts are included in the build.
+
+## Build and run locally
+
+Use Node.js 22.12 or newer and npm. The website needs no API keys, external services, or animation rendering step.
 
 ```sh
+git clone https://github.com/danielzhong/danielzhong.github.io.git
+cd danielzhong.github.io
 npm ci
 npm run dev
 ```
 
-Create a production build with `npm run build` and preview it with `npm run preview`.
+Open the local URL printed by Vite. To type-check, build, and preview the production site, stop the development server and run the following commands.
 
-Open [Skills & Projects](http://localhost:5173/?topic=work). The skills appear above the project list on all screens. Select an underlined skill to see matching work, then choose **Show all** or select the same skill again to reset.
+```sh
+npm run build
+npm run preview
+```
 
-See the [animation notes](docs/crayon/README.md) for the source drawings and playback check.
-
-## Content and assets
-
-- Edit the introduction and contact links in `index.html`. The portrait photograph is `public/assets/daniel.jpg`.
-- Project descriptions, galleries and optional original video links live in `src/data/projects.ts`. For each local video, put an MP4 (H.264/AAC), a WebM (VP9/Opus) and a WebP poster under the same basename in `public/assets/game_project/`. Set the project's `video` field to the MP4 URL. Videos load on demand.
-- The [portrait player](src/character.ts) uses four silent loops and twelve transitions from `docs/crayon/loops/`. Reduced motion or blocked playback shows the matching drawing for each topic.
-- The dialogue and skill groups live in `index.html`. A skill becomes a filter when it matches a project's `stack` entry exactly. `src/skills.ts` handles filtering, `src/shared.css` sets the type and layout, and `src/folio.css` styles the projects.
-- The résumé preview is a raster copy of the single-page PDF so mobile visitors can view it without a PDF plug-in. After replacing `public/assets/resume.pdf`, regenerate it with `pdftocairo -singlefile -scale-to 2200 -png public/assets/resume.pdf public/assets/resume`.
-
-## Publishing
-
-The workflow in `.github/workflows/deploy.yml` builds `dist/` and deploys it to GitHub Pages on pushes to `main`. Set the repository's Pages source to **GitHub Actions** once before the first deployment. The current site is a user site, so the Vite base path remains `/`.
+Vite writes the static site to `dist/`. The [GitHub Actions workflow](.github/workflows/deploy.yml) builds and publishes it to GitHub Pages on pushes to `main`.

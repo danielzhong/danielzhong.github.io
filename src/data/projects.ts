@@ -1,33 +1,40 @@
 export type Project = {
   title: string;
-  category: string;
+  shortTitle?: string;
   stack: string[];
   description: string;
-  image?: string;
   imageAlt?: string;
+  fitCover?: boolean;
   gallery?: { src: string; alt: string }[];
   repo?: string;
-  links?: { label: string; href: string }[];
-  video?: string;
+  repoLabel?: string;
   videoLink?: string;
-};
+} & ({ image: string; video?: string } | { image?: never; video: string });
+
+// Every video ships with a same-name poster and an alternate WebM source.
+export function coverUrl(project: Project) {
+  return project.image !== undefined ? project.image : project.video.replace('.mp4', '.webp');
+}
 
 // Debugging and profiling tools shared by the Computer Graphics projects.
 const graphicsTools = ['RenderDoc', 'Nsight'];
 
 export const projects: Project[] = [
   {
-    title: 'WebGPU Forward+ Renderer', category: 'Rendering', stack: ['WebGPU', 'Forward+', ...graphicsTools],
+    title: 'WebGPU Forward+ Renderer',
+    stack: ['WebGPU', 'Forward+', ...graphicsTools],
     description: 'A Forward+ renderer that groups lights by screen tile to shade scenes with many light sources. Work in progress.',
     image: '/assets/projects/forward.webp', imageAlt: 'Forward+ renderer screenshot',
   },
   {
-    title: 'WebGPU Gaussian Splatting', category: 'Rendering', stack: ['WebGPU', 'Gaussian Splatting', ...graphicsTools],
+    title: 'WebGPU Gaussian Splatting',
+    stack: ['WebGPU', 'Gaussian Splatting', ...graphicsTools],
     description: 'A WebGPU Gaussian splatting project for rendering detailed 3D reconstructions in real time.',
     image: '/assets/projects/splatting.webp', imageAlt: 'A park bench rendered with Gaussian splats',
   },
   {
-    title: 'GPU Accelerated Path Tracer', category: 'Rendering', stack: ['CUDA', 'C++', 'GLSL', ...graphicsTools],
+    title: 'GPU Accelerated Path Tracer', shortTitle: 'GPU Path Tracer',
+    stack: ['CUDA', 'C++', 'GLSL', ...graphicsTools],
     description: 'A CUDA path tracer with BSDF sampling, stream compaction, supersampling, depth of field, and an à-trous denoiser.',
     image: '/assets/projects/path-tracer.webp', imageAlt: 'Chess scene from the GPU path tracer',
     gallery: [
@@ -36,19 +43,22 @@ export const projects: Project[] = [
     repo: 'https://github.com/danielzhong/CUDA-GPU-Accelerated-Path-Tracer',
   },
   {
-    title: 'GPU Accelerated Grass Simulator', category: 'Simulation', stack: ['Vulkan', 'C++', 'GPU Simulation', ...graphicsTools],
+    title: 'GPU Accelerated Grass Simulator', shortTitle: 'Vulkan Grass Simulation',
+    stack: ['Vulkan', 'C++', 'GPU Simulation', ...graphicsTools],
     description: 'A GPU-accelerated grass field simulation and renderer built with Vulkan and C++.',
     image: '/assets/projects/grass.webp', imageAlt: 'GPU simulated grass field',
     repo: 'https://github.com/danielzhong/Vulkan-Grass-Rendering',
   },
   {
-    title: 'WebGPU Anime4K', category: 'Rendering', stack: ['WebGPU', 'TypeScript', 'Upscaling', ...graphicsTools],
+    title: 'WebGPU Anime4K',
+    stack: ['WebGPU', 'TypeScript', 'Upscaling', ...graphicsTools],
     description: 'An experimental real-time anime-style upscaler using WebGPU and TypeScript.',
     image: '/assets/projects/anime4k.gif', imageAlt: 'Anime4K upscaling result',
     repo: 'https://github.com/danielzhong/Anime4K-WebGPU',
   },
   {
-    title: 'Real-Time PBR Rendering', category: 'Rendering', stack: ['OpenGL', 'C++', 'PBR', ...graphicsTools],
+    title: 'Real-Time PBR Rendering',
+    stack: ['OpenGL', 'C++', 'PBR', ...graphicsTools],
     description: 'An OpenGL real-time PBR renderer with Cook–Torrance shading, screen-space reflections, and subsurface scattering.',
     image: '/assets/projects/pbr-ssr.webp', imageAlt: 'PBR rendering with screen-space reflections',
     gallery: [
@@ -58,7 +68,8 @@ export const projects: Project[] = [
     repo: 'https://github.com/danielzhong/OpenGL-PBR-Rendering',
   },
   {
-    title: 'NPBR Stylized Rendering', category: 'Rendering', stack: ['Unity', 'GLSL', 'Toon Shading', ...graphicsTools],
+    title: 'NPBR Stylized Rendering',
+    stack: ['Unity', 'GLSL', 'Toon Shading', ...graphicsTools],
     description: 'A Unity stylized non-photorealistic renderer with hand-painted visuals and custom toon shading.',
     image: '/assets/projects/npbr.webp', imageAlt: 'Stylized non-photorealistic rendering',
     gallery: [
@@ -68,16 +79,17 @@ export const projects: Project[] = [
     repo: 'https://github.com/danielzhong/Unity-Stylization-Toon-Shader',
   },
   {
-    title: 'Mini Minecraft Engine', category: 'Engine & Tools', stack: ['OpenGL', 'C++', 'Qt', 'GLSL'],
+    title: 'Mini Minecraft Engine',
+    stack: ['OpenGL', 'C++', 'Qt', 'GLSL'],
     description: 'A team-built voxel engine with infinite biome generation, a deferred rendering pipeline, Perlin noise, PBR, SSR, and subsurface scattering.',
     image: '/assets/projects/voxel.webp', imageAlt: 'Voxel terrain generated by Mini Minecraft Engine',
     gallery: [
       { src: '/assets/projects/voxel-terrain.webp', alt: 'Additional Mini Minecraft engine result' },
     ],
-    repo: 'https://github.com/danielzhong/OpenGL-PBR-Rendering',
   },
   {
-    title: 'Procedural Generation with Houdini', category: 'Engine & Tools', stack: ['Houdini', 'VEX', 'Procedural'],
+    title: 'Procedural Generation with Houdini', shortTitle: 'Procedural Generation',
+    stack: ['Houdini', 'VEX', 'Procedural'],
     description: 'Procedurally generated voxel-style LEGO models created in Houdini.',
     image: '/assets/projects/lego.webp', imageAlt: 'Procedurally generated LEGO scene',
     gallery: [
@@ -86,18 +98,21 @@ export const projects: Project[] = [
     repo: 'https://github.com/danielzhong/Houdini-Procedural-Legos',
   },
   {
-    title: 'DCC Tools Development', category: 'Engine & Tools', stack: ['Maya', 'Houdini', 'Python'],
+    title: 'DCC Tools Development',
+    stack: ['Maya', 'Houdini', 'Python'],
     description: 'Tools and plugins developed for digital content creation workflows in Maya and Houdini.',
     image: '/assets/projects/dcc.gif', imageAlt: 'Maya and Houdini tool development',
     repo: 'https://github.com/danielzhong/MAYA-HOUDINI-Plugin',
   },
   {
-    title: 'The Arcanist', category: 'Games & XR', stack: ['Unity', 'C#', 'Mixed Reality'],
+    title: 'The Arcanist',
+    stack: ['Unity', 'C#', 'Mixed Reality'],
     description: 'A mixed-reality game that blends magical interactions with physical environments.',
-    repo: 'https://github.com/DanielZhong/The-Arcanist/tree/main', video: '/assets/game_project/The_Arcanist.mp4',
+    video: '/assets/game_project/The_Arcanist.mp4',
   },
   {
-    title: 'Zera: Reborn', category: 'Games & XR', stack: ['Unity', 'C#', 'URP', 'HLSL'],
+    title: 'Zera: Reborn',
+    stack: ['Unity', 'C#', 'URP', 'HLSL'],
     description: 'A stylized action RPG with a custom toon shader, dynamic lighting and weather, combat, NPC interactions, and a 360° character showcase.',
     image: '/assets/projects/zera.webp', imageAlt: 'Zera Reborn gameplay',
     gallery: [
@@ -107,21 +122,20 @@ export const projects: Project[] = [
     videoLink: 'https://drive.google.com/file/d/1tHGmGYor7CCBXy4xFbluPCVvcwybqacp/view?usp=sharing',
   },
   {
-    title: 'Ragdoll Rampage', category: 'Games & XR', stack: ['Unity', 'Unreal Engine', 'Physics'],
+    title: 'Ragdoll Rampage',
+    stack: ['Unity', 'Unreal Engine', 'Physics'],
     description: 'An experimental physics-based multiplayer game built in Unity and Unreal Engine 5.4.',
     image: '/assets/projects/ragdoll.webp', imageAlt: 'Ragdoll Rampage game cover',
-    repo: 'https://github.com/DanielZhong/Ragdoll-Rampage',
-    links: [
-      { label: 'Unity source', href: 'https://github.com/DanielZhong/Ragdoll-Rampage' },
-      { label: 'Unreal Engine source', href: 'https://github.com/DanielZhong/RagdollRampage_UE' },
-    ],
+    fitCover: true,
+    repo: 'https://github.com/danielzhong/RagdollRampage_UE', repoLabel: 'Unreal Engine source',
     gallery: [
       { src: '/assets/projects/ragdoll-unity.webp', alt: 'Ragdoll Rampage screenshot 2' },
       { src: '/assets/projects/ragdoll-unreal.webp', alt: 'Ragdoll Rampage screenshot 3' },
     ],
   },
   {
-    title: 'Push Fight To Talk', category: 'Games & XR', stack: ['Unity', 'C#', 'Multiplayer'],
+    title: 'Push Fight To Talk',
+    stack: ['Unity', 'C#', 'Multiplayer'],
     description: 'A Unity multiplayer game that encourages communication through gameplay.',
     image: '/assets/projects/push-fight.webp', imageAlt: 'Push Fight To Talk gameplay',
     gallery: [
@@ -131,13 +145,15 @@ export const projects: Project[] = [
     videoLink: 'https://drive.google.com/file/d/1DSpt_X5boNa4KkfEQEQDWrc0zUlsNw0H/view?usp=sharing',
   },
   {
-    title: 'Artful Escape: Endless Evasion', category: 'Games & XR', stack: ['Unity', 'C#', 'Endless Runner'],
+    title: 'Artful Escape: Endless Evasion',
+    stack: ['Unity', 'C#', 'Endless Runner'],
     description: 'A colorful Unity endless runner focused on stylish evasion.',
     image: '/assets/projects/artful.webp', imageAlt: 'Artful Escape game artwork',
     repo: 'https://github.com/DanielZhong/ArtfulEscapeEndlessEvasion',
   },
   {
-    title: 'More Memories Back', category: 'Games & XR', stack: ['Unity', 'Puzzle', 'Narrative'],
+    title: 'More Memories Back',
+    stack: ['Unity', 'Puzzle', 'Narrative'],
     description: 'A narrative-driven memory puzzle game made in Unity.',
     image: '/assets/projects/memories.webp', imageAlt: 'More Memories Back puzzle game',
     gallery: [
@@ -147,7 +163,8 @@ export const projects: Project[] = [
     videoLink: 'https://drive.google.com/file/d/1xWldR7LiUDxiAwscGxwIi0BPrTRbJAYT/view?usp=sharing',
   },
   {
-    title: 'Music Land', category: 'Games & XR', stack: ['Unity', 'C#', 'Rhythm Game'],
+    title: 'Music Land',
+    stack: ['Unity', 'C#', 'Rhythm Game'],
     description: 'A vibrant rhythm-based exploration game built in Unity.',
     video: '/assets/game_project/Music_Land.mp4',
     videoLink: 'https://drive.google.com/file/d/18pYgjR5zvDSDaf4xoS4HKCtZ-tsEzIBp/view?usp=sharing',

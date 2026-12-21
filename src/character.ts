@@ -1,7 +1,8 @@
 import './portrait.css';
 import { mountLettering } from './lettering';
 
-export type View = 'home' | 'about' | 'work' | 'contact';
+const views = ['home', 'about', 'work', 'contact'] as const;
+export type View = typeof views[number];
 
 type Clip = {
   name: string;
@@ -12,7 +13,10 @@ type Clip = {
   cancelFrame?: () => void;
 };
 
-export const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+const connection = (navigator as Navigator & {
+  connection?: { saveData?: boolean; effectiveType?: string };
+}).connection;
+export const saveData = connection?.saveData;
 
 function drawing(view: View) {
   return new URL(`../docs/crayon/loops/${view}.webp`, import.meta.url).href;
@@ -28,9 +32,26 @@ function cue(view: View, time: number) {
   return Math.round((1 - weight) * 12) / 60;
 }
 
+// The hand crosses upright every half-wave. A slower display may skip
+// the exact crossing, so check the interval between rendered frames too.
+function handUpright(time: number, previous = time) {
+  const halfWave = .375;
+  const phase = time % halfWave;
+  return time < .06 || (time >= 2.5 && time <= 3.1) ||
+    Math.min(phase, halfWave - phase) <= .025 || phase < previous % halfWave;
+}
+
 export function animate(scene: HTMLElement) {
   const poster = scene.querySelector('img')!;
   const films = [...scene.querySelectorAll('video')];
+  // A tap has no hover lead time. Reuse one paused slot per possible turn.
+  const warmAll = matchMedia('(hover: none)').matches && !saveData &&
+    (!connection?.effectiveType || connection.effectiveType === '4g');
+  while (warmAll && films.length < views.length) {
+    const video = films[0].cloneNode() as HTMLVideoElement;
+    scene.append(video);
+    films.push(video);
+  }
   const surface = scene.querySelector('canvas')!;
   const ink = surface.getContext('2d', { alpha: false });
   const showSkills = mountLettering(scene);
@@ -38,6 +59,7 @@ export function animate(scene: HTMLElement) {
   let goal: View = 'home';
   let anchor: View = 'home';
   let live: Clip | undefined;
+  let frameTime = 0;
   let pending: Clip | undefined;
   let timeout: number | undefined;
   let onscreen = true;
@@ -45,6 +67,7 @@ export function animate(scene: HTMLElement) {
 
   function cancelPending() {
     clearTimeout(timeout);
+    if (live?.loop && live.video.playbackRate !== 1) live.video.playbackRate = 1;
     pending?.cancelFrame?.();
     pending?.video.pause();
     pending = undefined;
@@ -65,12 +88,28 @@ export function animate(scene: HTMLElement) {
     showSkills(goal === 'work');
   }
 
-  function prepare(name: string): Clip {
-    const video = films.find(film => film !== live?.video)!;
+  function primeTurns() {
+    if (saveData || reduced.matches || goal !== anchor || pending || !awake) return;
+    if (!warmAll) {
+      if (anchor === 'home') prepare('home-work');
+      return;
+    }
+    const spare = films.filter(film => film !== (live?.video ?? films[0]));
+    for (const view of views) {
+      if (view !== anchor) prepare(anchor + '-' + view, spare.shift());
+    }
+  }
+
+  function prepare(name: string, slot?: HTMLVideoElement): Clip {
+    const path = new URL(`../docs/crayon/loops/${name}.mp4`, import.meta.url).href;
+    const free = films.filter(film => film !== live?.video);
+    const video = slot ?? free.find(film => film.src === path) ?? free[0];
     video.muted = true;
     video.loop = name === goal;
-    const path = new URL(`../docs/crayon/loops/${name}.mp4`, import.meta.url).href;
     if (video.src !== path || video.error) video.src = path;
+    // Seek during anticipation. Recheck on selection in case the pose changed.
+    const offset = video.loop ? 0 : cue(anchor, live?.loop ? frameTime : 0);
+    if (video.currentTime !== offset) video.currentTime = offset;
     return { name, video, to: goal, loop: video.loop };
   }
 
@@ -81,7 +120,9 @@ export function animate(scene: HTMLElement) {
     if (!ink || !awake || video.paused || (clip !== live && clip !== pending)) return;
     clip.cancelFrame?.();
     if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && !video.seeking) {
+      const previous = frameTime;
       ink.drawImage(video, 0, 0, surface.width, surface.height);
+      frameTime = time;
       if (clip === pending) {
         clearTimeout(timeout);
         if (live) {
@@ -95,16 +136,11 @@ export function animate(scene: HTMLElement) {
         video.className = 'live';
         scene.classList.add('ready');
         showSkills(clip.loop && anchor === 'work');
-        if (clip.name === 'home' && !saveData) prepare('home-work');
+        if (clip.loop) primeTurns();
         advance();
-      } else if (pending?.state === 'waiting' && pending.video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-        // Gate the cut on the actual rendered pose, even if buffering took
-        // longer than an entire wave. The hand is upright twice per cycle.
-        const wave = time % .375;
-        if (anchor !== 'about' || (time >= 2.5 && time <= 3.1) || wave <= .018 || wave >= .357) {
-          start(pending, time);
-          return;
-        }
+      } else if (pending?.state === 'waiting' && handUpright(time, previous)) {
+        start(pending);
+        return;
       }
     }
     if (video.ended) return;
@@ -120,19 +156,33 @@ export function animate(scene: HTMLElement) {
   async function play(clip: Clip) {
     try {
       await clip.video.play();
+      if (clip === pending && live?.loop && !live.video.paused) {
+        // The old loop kept moving during a cold load. Match its last pose
+        // if it drifted by more than two frames while the turn buffered.
+        live.cancelFrame?.();
+        live.video.pause();
+        const offset = cue(anchor, frameTime);
+        if (Math.abs(offset - clip.video.currentTime) > 2 / 60) clip.video.currentTime = offset;
+      }
       present(clip);
     } catch {
-      if (awake && (pending === clip || live === clip)) still();
+      if (awake && (pending === clip || live === clip)) {
+        still();
+        primeTurns();
+      }
     }
   }
 
-  function start(clip: Clip, time = 0) {
+  function start(clip: Clip) {
     clearTimeout(timeout);
     clip.state = 'starting';
-    live?.cancelFrame?.();
-    live?.video.pause();
-    const offset = clip.loop ? 0 : cue(anchor, time);
-    if (clip.video.currentTime !== offset) clip.video.currentTime = offset;
+    // Keep the last drawing moving over a slow connection, except when
+    // holding the upright hand for the start of an About exit.
+    if (anchor === 'about' || clip.video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      live?.cancelFrame?.();
+      live?.video.pause();
+    }
+    clip.video.playbackRate = clip.loop ? 1 : 1.2;
     timeout = window.setTimeout(still, 5000);
     void play(clip);
   }
@@ -151,13 +201,13 @@ export function animate(scene: HTMLElement) {
       pending = prepare(name);
     }
     if (pending.state || (live && !live.loop && !live.video.ended)) return;
-    if (live?.loop && !live.video.paused && !pending.video.error) {
+    if (live?.loop && anchor === 'about' && !live.video.paused && !handUpright(frameTime)) {
       const next = pending;
       next.state = 'waiting';
-      // Some devices won't preload a paused film. Start it explicitly if
-      // the decoder or frame callbacks haven't signalled readiness.
-      timeout = window.setTimeout(() => start(next, live?.video.currentTime), 650);
-    } else start(pending, live?.loop ? live.video.currentTime : 0);
+      // Finish only the current half-wave. Bound the wait if callbacks stall.
+      live.video.playbackRate = 1.5;
+      timeout = window.setTimeout(() => start(next), 280);
+    } else start(pending);
   }
 
   function refresh() {
