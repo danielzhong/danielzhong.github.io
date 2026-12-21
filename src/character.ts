@@ -1,4 +1,5 @@
 import './portrait.css';
+import { createFilmCache, mobileFilm } from './filmCache';
 import { mountLettering } from './lettering';
 
 export type View = 'home' | 'about' | 'work' | 'contact';
@@ -50,6 +51,7 @@ export function animate(scene: HTMLElement) {
   const surface = scene.querySelector('canvas')!;
   // Choose one resolution for the session so a rotation never clears the ink.
   const compact = matchMedia('(max-width: 500px)').matches || scene.clientWidth <= 250;
+  const cache = compact && !saveData ? createFilmCache() : undefined;
   if (compact) {
     surface.width = 500;
     surface.height = 530;
@@ -91,24 +93,35 @@ export function animate(scene: HTMLElement) {
     showSkills(goal === 'work');
   }
 
-  function primeWork() {
-    if (!live?.loop || goal !== anchor || live.primed || saveData || pending || !awake) return;
-    // Opening the gallery is the heaviest switch. Prepare that turn once
-    // the current loop has buffered, before the project covers start loading.
-    if (anchor !== 'home' && !(compact && anchor === 'about')) return;
+  function canWarm() {
+    return awake && !reduced.matches && !pending && goal === anchor &&
+      (blocked || !!live?.loop);
+  }
+
+  function primeFilms() {
+    if (saveData || !canWarm()) return;
+    if (cache) void cache.warm(canWarm);
+    if (!live || live.primed || (anchor !== 'home' && !(compact && anchor === 'about'))) return;
     const { buffered, duration } = live.video;
-    if (!buffered.length || buffered.end(0) < duration - .05) return;
-    live.primed = true;
-    prepare(anchor + '-work');
+    if (!cache && (!buffered.length || buffered.end(0) < duration - .05)) return;
+    const loop = live;
+    const turn = anchor + '-work';
+    loop.primed = true;
+    const loading = cache?.load(turn);
+    if (!loading) prepare(turn);
+    else void loading.then(() => {
+      if (live === loop && canWarm()) prepare(turn);
+    });
   }
 
   function prepare(name: string, slot?: HTMLVideoElement): Clip {
     const path = compact
-      ? new URL(`../docs/crayon/mobile/${name}.mp4`, import.meta.url).href
+      ? cache?.source(name) ?? mobileFilm(name)
       : new URL(`../docs/crayon/loops/${name}.mp4`, import.meta.url).href;
     // Keep the current drawing alive and reuse a buffered clip if possible.
     const spare = films.filter(film => film !== live?.video);
     const video = slot ?? spare.find(film => film.src === path) ?? spare[0];
+    video.dataset.clip = name;
     video.muted = true;
     video.loop = !name.includes('-');
     if (video.src !== path || video.error) video.src = path;
@@ -143,7 +156,7 @@ export function animate(scene: HTMLElement) {
         video.className = 'live';
         scene.classList.add('ready');
         showSkills(clip.loop && anchor === 'work');
-        primeWork();
+        primeFilms();
         advance();
       } else if (pending?.state === 'waiting' && hasFrame(pending.video) && handUpright(time, previous)) {
         start(pending);
@@ -185,11 +198,16 @@ export function animate(scene: HTMLElement) {
       if (awake && (pending === clip || live === clip)) {
         blocked = error instanceof DOMException && error.name === 'NotAllowedError';
         still();
-        // Without autoplay the home loop never becomes live, so primeWork()
-        // never runs. The poster owns the screen and both slots are free.
-        if (blocked && compact && !saveData && goal === 'home' && clip.name === 'home') {
-          prepare('home-work', films[0]);
-          prepare('work', films[1]);
+        if (blocked && cache) {
+          // The home poster owns the screen. Both decoders are free.
+          primeFilms();
+          if (goal === 'home') {
+            await Promise.all([cache.load('home-work'), cache.load('work')]);
+            if (blocked && goal === 'home' && canWarm()) {
+              prepare('home-work', films[0]);
+              prepare('work', films[1]);
+            }
+          }
         } else if (!blocked && !clip.loop) {
           // A failed turn should not strand the destination on its poster.
           advance();
@@ -230,6 +248,19 @@ export function animate(scene: HTMLElement) {
     const name = anchor === goal ? goal : anchor + '-' + goal;
     if (pending?.name !== name) {
       cancelPending();
+      // Let the current loop keep moving until both the turn and its
+      // destination are available. A later tap supersedes this choice.
+      if (cache) {
+        const turn = cache.load(name);
+        const loop = name === goal ? undefined : cache.load(goal);
+        if (turn || loop) {
+          const next = goal;
+          void Promise.all([turn, loop]).then(() => {
+            if (goal === next) advance();
+          });
+          return;
+        }
+      }
       pending = prepare(name);
     }
     if (pending.state || (live && !live.loop && !live.video.ended)) return;
@@ -257,12 +288,13 @@ export function animate(scene: HTMLElement) {
       return;
     }
     advance();
+    primeFilms();
     if (live?.video.paused && !live.video.ended && !pending?.state) void play(live);
   }
 
   for (const video of films) {
     video.addEventListener('progress', () => {
-      if (video === live?.video) primeWork();
+      if (video === live?.video) primeFilms();
     });
     video.addEventListener('ended', () => {
       if (video === live?.video) advance();
@@ -302,7 +334,8 @@ export function animate(scene: HTMLElement) {
   return {
     anticipate(next: View) {
       if (!awake || !live?.loop || pending || next === anchor || saveData) return;
-      prepare(anchor + '-' + next);
+      const name = anchor + '-' + next;
+      if (!cache || !cache.load(name)) prepare(name);
     },
     pose(next: View, userGesture: boolean) {
       goal = next;

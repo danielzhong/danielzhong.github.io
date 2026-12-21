@@ -54,7 +54,7 @@ async function verifyFirstTap() {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => {
     const [turn, loop] = document.querySelectorAll('.scene video');
-    return turn.src.includes('/home-work-') && loop.src.includes('/work-') &&
+    return turn.dataset.clip === 'home-work' && loop.dataset.clip === 'work' &&
       turn.paused && loop.paused && turn.readyState >= 2 && loop.readyState >= 2;
   }, undefined, { timeout: 8000 });
   await page.locator('[data-topic=work]').tap();
@@ -166,6 +166,10 @@ async function recordPortrait(page, touch) {
 async function verify(viewport, touch) {
   const page = await browser.newPage({ viewport, isMobile: touch, hasTouch: touch, reducedMotion: 'no-preference' });
   const errors = [];
+  const films = [];
+  page.on('request', request => {
+    if (/^https?:.*\.mp4$/.test(request.url())) films.push(request.url());
+  });
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   assert.equal(await page.title(), 'Daniel Zhong');
@@ -177,8 +181,10 @@ async function verify(viewport, touch) {
       const video = document.querySelector('.scene.ready video.live');
       const surface = document.querySelector('.scene canvas');
       if (!video || video.loop !== loop || video.paused || !video.muted || !video.playsInline) return false;
-      const file = new URL(video.currentSrc).pathname.split('/').pop();
-      const clip = file.replace(/(-[A-Za-z0-9_-]{8})?\.mp4$/, '');
+      const source = new URL(video.currentSrc);
+      const file = source.pathname.split('/').pop();
+      const clip = source.protocol === 'blob:' ? video.dataset.clip : file.replace(/(-[A-Za-z0-9_-]{8})?\.mp4$/, '');
+      if ((source.protocol === 'blob:') !== (width === 500)) return false;
       return clip === name && video.currentTime > .1 && video.videoWidth === width && surface.width === width &&
         surface?.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
         getComputedStyle(video).opacity === '0';
@@ -195,6 +201,15 @@ async function verify(viewport, touch) {
   }
 
   await playing('home', true);
+  if (touch) {
+    // Block the network after warm-up. The entire tour must now play
+    // from the two decoder slots without requesting another MP4.
+    await page.waitForFunction(() => performance.getEntriesByType('resource')
+      .filter(entry => entry.name.startsWith('http') && entry.name.endsWith('.mp4')).length >= 16,
+      undefined, { timeout: 30000 });
+    assert.equal(new Set(films).size, 16);
+    await page.route(/^https?:.*\.mp4$/, request => request.abort());
+  }
   const checkFrames = await recordPortrait(page, touch);
   const wrapped = new Set();
   for (let i = 1; i < route.length; i++) {
@@ -227,7 +242,10 @@ async function verify(viewport, touch) {
     }
   }
   const count = await checkFrames();
-  if (touch) await verifyInk(page, playing);
+  if (touch) {
+    await verifyInk(page, playing);
+    assert.equal(films.length, 16, 'A cached animation was downloaded again');
+  }
   assert.deepEqual(errors, []);
   console.log(viewport.width + 'px passed all 4 loops and 12 transitions across ' + count + ' frames');
   await page.close();
