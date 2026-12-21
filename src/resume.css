@@ -3,7 +3,7 @@
   align-items: center;
   gap: 14px;
   width: 100%;
-  min-height: clamp(49px, 10cqw, 67px);
+  min-height: 44px;
   border-top: 1px solid var(--line);
   text-align: left;
 }
@@ -101,7 +101,4 @@
   .resume-toolbar { padding: 7px 8px 7px 14px; gap: 4px; }
   .resume-toolbar .action.primary { padding-inline: 5px; font-size: 13px; white-space: nowrap; }
   #zoom span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-}
-@media (max-height: 480px) {
-  #preview { min-height: 44px; }
 }
