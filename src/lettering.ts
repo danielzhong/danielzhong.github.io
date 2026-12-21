@@ -1,4 +1,4 @@
-const labels = ['C++', 'GPU Programming', 'WebGPU', 'Vulkan', 'CUDA', 'GLSL'];
+const labels = ['C++', 'GPU Programming', 'WebGPU', 'Vulkan', 'CUDA'];
 
 // Cycle through skills while the character is typing.
 export function mountLettering(scene: HTMLElement) {
