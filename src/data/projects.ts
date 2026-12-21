@@ -4,6 +4,7 @@ export type Project = {
   stack: string[];
   description: string;
   imageAlt?: string;
+  mobileCover?: string;
   fitCover?: boolean;
   gallery?: { src: string; alt: string }[];
   repo?: string;
@@ -25,6 +26,7 @@ export const projects: Project[] = [
     stack: ['WebGPU', 'Forward+', ...graphicsTools],
     description: 'A Forward+ renderer that groups lights by screen tile to shade scenes with many light sources. Work in progress.',
     image: '/assets/projects/forward.webp', imageAlt: 'Forward+ renderer screenshot',
+    mobileCover: '/assets/projects/forward-mobile.webp',
   },
   {
     title: 'WebGPU Gaussian Splatting',

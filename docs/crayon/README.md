@@ -18,7 +18,9 @@ Two video elements alternate between playing and preparing the next clip. The sp
 
 On compact screens, `src/filmCache.ts` loads Home first. Once Home starts or autoplay is blocked, it caches the remaining clips for the lifetime of the page, starting with the Projects transition and typing loop. All 16 clips total about 2.2 MB. A tap can skip ahead in the queue or join an existing request. The current loop keeps playing until both the transition and destination are available. If a download fails, the player tries the original video URL. Data Saver skips this cache and all speculative video downloads.
 
-The opening poster stays visible while the first video loads, even if the request takes more than five seconds. When autoplay is blocked on a compact screen, the two idle video elements can preload the turn to Projects and the typing loop before the first tap. A topic tap starts playback before the gallery mounts. Reduced motion keeps the still drawing.
+The opening poster stays visible while the first video loads, even if the request takes more than five seconds. When autoplay is blocked on a compact screen, the two idle video elements can preload the turn to Projects and the typing loop before the first tap. Reduced motion keeps the still drawing.
+
+On phones, opening Projects requests the portrait clips and the first project thumbnail together. The rest of the visible covers wait for those downloads and the first image decode, up to 2.5 seconds. Scrolling or filtering ends the wait immediately. The optional `mobileCover` field only affects the list. Project details use the full image.
 
 The videos decode offscreen. A single canvas shows the last complete drawing until the next frame is ready. Turns play at 1.2× and loops play at normal speed. When leaving About mid-wave, the hand finishes its current arc at normal speed on compact screens or 1.5× on larger screens until it reaches the next upright pose. A quick second click updates the destination without clearing the visible frame. Reduced motion or blocked playback uses the matching still.
 

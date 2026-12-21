@@ -66,6 +66,36 @@ async function verifyFirstTap() {
   await page.close();
 }
 
+// A tall phone exposes a second cover. Even there it should wait for the
+// first thumbnail and the animation, unless the visitor scrolls or filters.
+async function verifyProjectPriority() {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 1080 }, isMobile: true, hasTouch: true,
+  });
+  const covers = [];
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.includes('/projects/')) covers.push(path);
+  });
+  let release;
+  const hold = new Promise(resolve => { release = resolve; });
+  await page.route('**/home-work-*.mp4', async route => {
+    await hold;
+    await route.continue();
+  });
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  assert.deepEqual(covers, []);
+  await page.locator('[data-topic=work]').tap();
+  await page.waitForFunction(() => document.querySelector('.project img')?.naturalWidth > 0);
+  await page.waitForTimeout(300);
+  assert.deepEqual(covers, ['/assets/projects/forward-mobile.webp']);
+  release();
+  await page.waitForFunction(() => document.querySelectorAll('.project img')[1]?.naturalWidth > 0);
+  await page.locator('.scene.ready.coding').waitFor({ timeout: 6000 });
+  console.log('Mobile prioritized the portrait and first project cover');
+  await page.close();
+}
+
 // A WebKit decoder can advance currentTime without notifying an invisible
 // video's frame callbacks. Check canvas draws, not just the media clock.
 async function verifyFrameFallback() {
@@ -254,6 +284,7 @@ async function verify(viewport, touch) {
 try {
   await verifyColdStart();
   await verifyFirstTap();
+  await verifyProjectPriority();
   await verifyFrameFallback();
   await verify({ width: 1440, height: 855 }, false);
   await verify({ width: 390, height: 844 }, true);

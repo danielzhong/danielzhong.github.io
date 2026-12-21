@@ -255,10 +255,9 @@ export function animate(scene: HTMLElement) {
         const loop = name === goal ? undefined : cache.load(goal);
         if (turn || loop) {
           const next = goal;
-          void Promise.all([turn, loop]).then(() => {
+          return Promise.all([turn, loop]).then(() => {
             if (goal === next) advance();
           });
-          return;
         }
       }
       pending = prepare(name);
@@ -287,9 +286,10 @@ export function animate(scene: HTMLElement) {
       live?.video.pause();
       return;
     }
-    advance();
+    const loading = advance();
     primeFilms();
     if (live?.video.paused && !live.video.ended && !pending?.state) void play(live);
+    return loading;
   }
 
   for (const video of films) {
@@ -341,7 +341,7 @@ export function animate(scene: HTMLElement) {
       goal = next;
       // Start the requested clip inside the tap, before mounting the gallery.
       if (userGesture) blocked = false;
-      refresh();
+      return refresh();
     }
   };
 }

@@ -27,19 +27,20 @@ const cast = animate(scene);
 mountResume();
 const transition = frameTransition(studio);
 
-function prepareProjects() {
-  return showcase ??= mountProjects(content, saveData ? 0 : 2);
+const mobile = matchMedia('(max-width: 500px), (hover: none)').matches;
+function prepareProjects(portrait?: Promise<void>) {
+  return showcase ??= mountProjects(content, { mobile, saveData, portrait });
 }
 
 // Idle CPU time doesn't mean spare bandwidth on a phone.
-if (window.requestIdleCallback && !saveData && matchMedia('(hover: hover)').matches) {
-  window.requestIdleCallback(prepareProjects);
+if (window.requestIdleCallback && !saveData && !mobile) {
+  window.requestIdleCallback(() => prepareProjects());
 }
 
 function show(view: View, userGesture = false) {
   if (current === 'work') showcase?.leave();
   // Start decoding before laying out the reply, including the project grid.
-  cast.pose(view, userGesture);
+  const portrait = cast.pose(view, userGesture);
   const settle = transition(view);
   current = view;
   studio.dataset.view = view;
@@ -52,7 +53,7 @@ function show(view: View, userGesture = false) {
   for (const panel of content.querySelectorAll<HTMLElement>('.response')) {
     panel.hidden = panel.id !== view;
   }
-  if (view === 'work') prepareProjects();
+  if (view === 'work') prepareProjects(portrait);
   settle?.();
   if (view === 'home') {
     returnFocus?.focus({ preventScroll: true });
